@@ -871,7 +871,6 @@ observations:
             type: integer
             tagged: false
             index: true
-            fk: packagedata.ifno
           boundname:
             type: string
             when: boundnames
@@ -905,7 +904,6 @@ observations:
             type: integer
             tagged: false
             index: true
-            fk: packagedata.ifno
           boundname:
             type: string
             when: boundnames

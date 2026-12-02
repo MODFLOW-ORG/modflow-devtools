@@ -936,13 +936,13 @@ _NAME = ("boundname",)
         ),
         ("gwf-uzf", "uzet", [(("index", "packagedata.ifno"),), (_NAME,)]),
         # a connection number or a boundname follows a lake/well number,
-        # but nothing follows a boundname
+        # but nothing follows a boundname; MF6 ignores the number before a boundname
         (
             "gwf-lak",
             "lak",
             [
                 (("index", "packagedata.ifno"), ("index", "connectiondata.iconn")),
-                (("index", "packagedata.ifno"), _NAME),
+                (("index", None), _NAME),
                 (_NAME,),
             ],
         ),
@@ -951,7 +951,7 @@ _NAME = ("boundname",)
             "conductance",
             [
                 (("index", "packagedata.ifno"), ("index", "connectiondata.icon")),
-                (("index", "packagedata.ifno"), _NAME),
+                (("index", None), _NAME),
                 (_NAME,),
             ],
         ),

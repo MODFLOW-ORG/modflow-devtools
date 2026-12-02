@@ -78,13 +78,14 @@ def _connection(pk: str, iconn: str = "iconn") -> v2.Union:
 
 def _connection_or_name(pk: str, iconn: str = "iconn") -> v2.Union:
     """A feature and one of its connections, or a boundname for all of them,
-    after a feature number or not (MF6 then ignores the number). LAK and MAW
-    read a boundname as ID2; the APT packages read ID2 as a number only.
+    after a feature number or not (MF6 ignores that number, so it has no fk).
+    LAK and MAW read a boundname as ID2; the APT packages read ID2 as a number
+    only.
     The connection is one of the feature's (`connectiondata`, scoped by it)."""
     feature = _index(pk, fk=f"packagedata.{pk}")
     connection = _index(iconn, fk=f"connectiondata.{iconn}", scope=pk)
     boundname = _boundname()
-    arms = (_record(feature, connection), _record(feature, boundname), boundname)
+    arms = (_record(feature, connection), _record(_index(pk), boundname), boundname)
     return v2.Union(name=pk, arms={arm.name: arm for arm in arms})
 
 

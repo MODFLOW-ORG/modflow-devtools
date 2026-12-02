@@ -742,7 +742,6 @@ type = "record"
 type = "integer"
 tagged = false
 index = true
-fk = "packagedata.ifno"
 
 [observations.maw.arms.ifno_boundname.fields.boundname]
 type = "string"
@@ -782,7 +781,6 @@ type = "record"
 type = "integer"
 tagged = false
 index = true
-fk = "packagedata.ifno"
 
 [observations.conductance.arms.ifno_boundname.fields.boundname]
 type = "string"

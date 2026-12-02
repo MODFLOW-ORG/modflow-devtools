@@ -1091,7 +1091,6 @@ type = "record"
 type = "integer"
 tagged = false
 index = true
-fk = "packagedata.ifno"
 
 [observations.lak.arms.ifno_boundname.fields.boundname]
 type = "string"
@@ -1131,7 +1130,6 @@ type = "record"
 type = "integer"
 tagged = false
 index = true
-fk = "packagedata.ifno"
 
 [observations.wetted-area.arms.ifno_boundname.fields.boundname]
 type = "string"
@@ -1171,7 +1169,6 @@ type = "record"
 type = "integer"
 tagged = false
 index = true
-fk = "packagedata.ifno"
 
 [observations.conductance.arms.ifno_boundname.fields.boundname]
 type = "string"
