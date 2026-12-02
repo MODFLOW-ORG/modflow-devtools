@@ -1216,26 +1216,7 @@ The names are fixed by the schema, so a misspelled rule is an error. A new rule 
 
 ### Parameters
 
-A component's **parameters** declare what its references need from the component that binds it: cases 4 to 7 under [What a binding carries](#what-a-binding-carries). Binding works like a function call:
-
-| Binding | Function call |
-|---|---|
-| the component | the function |
-| `params` | its signature |
-| the binding field | a call site |
-| `args` | the arguments |
-| the parent | `self` |
-| an unset parameter | an argument left at its default, `None` |
-
-In Python terms, for GNC:
-
-```python
-class Gnc:
-    def __init__(self, model1=None, model2=None): ...
-
-Gnc(model1=self.model1, model2=self.model2)  # in an exchange: passes on its own
-Gnc()                                        # in a model name file
-```
+A component's **parameters** declare what its references need from the component that binds it: cases 4 to 7 under [What a binding carries](#what-a-binding-carries). Binding works like a function call: `params` is the component's signature, `args` are the arguments at the call site, and the parent is `self`.
 
 A component declares its parameters in [`params`](#params):
 
@@ -1261,14 +1242,7 @@ A parameter's `type` can say what a key can't. MODFLOW 6 applies list-based SPC 
 
 Two things aren't parameters. The parent is already in scope, as `self` is, so `utl-obs` declares none. And what's in another row of the parent, not a sibling of the binding (case 8), can't be passed, so it's a rule.
 
-In relational terms, an argument is a foreign key in the binding's record, and the parameter is that column carried onto the child's row:
-
-| DFN | SQL |
-|---|---|
-| `args = { target = "pname" }` on SSM's `fileinput`, `[params.target]` on `utl-spc` | columns `flow_mname`, `flow_pname` on `spc`, from the `fileinput` row |
-| `fk = { param = ["model1", "model2"] }` | a composite key to `exchange_models (exchange, mname)` |
-| `fk = { param = "target", key = "bound" }` | a foreign key to the `bound` supertype table |
-| `when = "model2"`, `optional = false` | `CHECK (modelnames = (model2 IS NOT NULL))` |
+In relational terms, an argument is a foreign key in the binding's record, and the parameter is that column carried onto the child's row.
 
 A validator checks that:
 
