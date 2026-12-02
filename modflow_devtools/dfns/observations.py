@@ -14,13 +14,16 @@ from modflow_devtools.dfns import schema as v2
 _Field = v2.ObservationField
 
 
-def _index(name: str, fk: str | None = None, scope: str | None = None) -> v2.Integer:
-    return v2.Integer(
-        name=name,
-        tagged=False,
-        index=True,
-        fk=v2.ForeignKey(path=fk, scope=scope) if fk else None,
-    )
+def _index(
+    name: str, fk: str | None = None, scope: str | None = None, bound: str | None = None
+) -> v2.Integer:
+    if fk is not None:
+        key = v2.ForeignKey(path=fk, scope=scope)
+    elif bound is not None:
+        key = v2.ForeignKey(bound=bound)
+    else:
+        key = None
+    return v2.Integer(name=name, tagged=False, index=True, fk=key)
 
 
 def _cellid(name: str = "cellid") -> v2.CellID:
@@ -122,7 +125,7 @@ _SWF_MODEL = _model("stage")
 
 # Exchanges: an id is a row number in EXCHANGEDATA, which has no pk column,
 # so the fk bounds it by the row count.
-_EXCHANGE = _all(_or_boundname(_index("iexg", fk="<=nexg")), "flow-ja-face")
+_EXCHANGE = _all(_or_boundname(_index("iexg", bound="nexg")), "flow-ja-face")
 
 # CSUB
 _ICSUBNO = _index("icsubno", fk="packagedata.icsubno")
