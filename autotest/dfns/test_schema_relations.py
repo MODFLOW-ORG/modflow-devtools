@@ -96,6 +96,30 @@ def test_keys_load_as_objects_and_dump_as_written(cls, toml, obj):
     assert field.model_dump(exclude_defaults=True) == {"type": field.type, "name": "x", **toml}
 
 
+def test_fk_bound():
+    """An fk may be a bound `<=dim`, any index in `1..dim`, written as the
+    path alone."""
+    fk = ForeignKey(path="<=nexg")
+    assert fk.bound == "nexg"
+    assert (fk.component, fk.block, fk.field, fk.simple) == (None, None, None, True)
+    assert ForeignKey(path="packages.pname").bound is None
+    field = Integer.model_validate({"name": "iexg", "index": True, "fk": "<=nexg"})
+    assert field.fk == fk
+    assert field.model_dump(exclude_defaults=True)["fk"] == "<=nexg"
+
+
+@pytest.mark.parametrize("path", ["<=", "<=a.b", "<nexg", "<=n + 1"])
+def test_fk_bound_path_rejected(path):
+    with pytest.raises(ValueError, match="must be a hierarchical path"):
+        ForeignKey(path=path)
+
+
+@pytest.mark.parametrize("extra", [{"scope": "s"}, {"rule": "flow_model"}])
+def test_fk_bound_alone(extra):
+    with pytest.raises(ValueError, match="a bound fk takes no scope or rule"):
+        ForeignKey(path="<=nexg", **extra)
+
+
 def test_pk_false_loads_as_none():
     assert Integer.model_validate({"name": "x", "pk": False}).pk is None
 
@@ -678,6 +702,40 @@ def test_dfns_validate_observations_at_most_two_columns():
     observations = {"x": Record(name="x", tagged=False, fields=fields)}
     with pytest.raises(ValueError, match="at most id2"):
         Dfns(components=_obs_spec(observations))
+
+
+def _bound_obs_spec(fk="<=nlakes", index=True, cls=Integer) -> dict:
+    """gwf-lak with an `nlakes` dimension and a `lak` obstype whose id is
+    bounded by an fk."""
+    kwargs = {"index": index} if cls is Integer else {}
+    ifno = cls(name="ifno", tagged=False, fk=fk, **kwargs)
+    lak = Package(
+        name="gwf-lak",
+        parent="gwf-nam",
+        dims={"nlakes": InputDim(value="nlakes")},
+        blocks={"dimensions": Block(name="dimensions", fields={"nlakes": Integer(name="nlakes")})},
+        observations={"lak": Record(name="lak", tagged=False, fields={"ifno": ifno})},
+    )
+    return {"gwf-nam": Model(name="gwf-nam"), "gwf-lak": lak}
+
+
+def test_dfns_validate_bound_fk():
+    spec = Dfns(components=_bound_obs_spec())
+    fk = spec.components["gwf-lak"].observations["lak"].fields["ifno"].fk
+    assert fk == ForeignKey(path="<=nlakes")
+
+
+@pytest.mark.parametrize(
+    "kwargs, match",
+    [
+        ({"fk": "<=nope"}, "names no dimension of gwf-lak"),
+        ({"index": False}, "a '<=dim' fk needs an integer index column"),
+        ({"cls": String}, "a '<=dim' fk needs an integer index column"),
+    ],
+)
+def test_dfns_validate_bound_fk_bad(kwargs, match):
+    with pytest.raises(ValueError, match=match):
+        Dfns(components=_bound_obs_spec(**kwargs))
 
 
 # --- file links (File.component / component_ftype) ---

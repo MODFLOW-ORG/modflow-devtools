@@ -499,7 +499,7 @@ Type `integer`.
 
 ###### `fk`
 
-`string | {path, scope} | {path, rule} | {key, scope} | {key, rule} | null (default: null)`. Marks this scalar as a foreign key. Valid only on integer or string scalars that are columns in a list item record. A hierarchical path, `"block.field"` or `"component.block.field"`, naming the target `pk` column, or, for a scoped reference, a table `{ path = "<path>", scope = "<column>" }` (see [Scoped keys](#scoped-keys)), or a table `{ key = "<name>", scope = "<column>" }` naming a key set of the instance the scope picks (see [Key sets](#key-sets)). In either table, a `rule` may take the place of the `scope` (see [Rules](#rules)). See "Primary/foreign keys".
+`string | {path, scope} | {path, rule} | {key, scope} | {key, rule} | null (default: null)`. Marks this scalar as a foreign key. Valid only on integer or string scalars that are columns in a list item record. A hierarchical path, `"block.field"` or `"component.block.field"`, naming the target `pk` column, or, for a scoped reference, a table `{ path = "<path>", scope = "<column>" }` (see [Scoped keys](#scoped-keys)), or a table `{ key = "<name>", scope = "<column>" }` naming a key set of the instance the scope picks (see [Key sets](#key-sets)). In either table, a `rule` may take the place of the `scope` (see [Rules](#rules)). On an `index` column, it may instead be a bound `"<=dim"`, any index from 1 to `dim`. See "Primary/foreign keys".
 
 ###### `allow_zero` (integer)
 
@@ -887,6 +887,8 @@ A `pk` means unique: a file in which two rows of a list share a key is invalid, 
 An `fk` names an existing row: a file in which one names no row is invalid. An integer `fk` may give 0 for no row only if it says so with [`allow_zero`](#allow_zero-integer).
 
 An `fk` is a hierarchical path of the form `"[component.]block.field"`, naming the `pk` field it references. The `component` segment is necessary for cross-component references; it may be omitted for within-component references. On a `string` field, the path may instead name a string array (e.g. `"options.auxiliary"`), whose entries then act as the key set: the array is in effect a one-column list whose entries are its keys. A dynamic keyword (see [`dynamic`](#dynamic)) needs this form when its keywords are a string array's entries.
+
+An integer column with `index: true` may instead have a bound `fk = "<=dim"`, using the [Bounds](#bounds) syntax as a [key set](#key-sets) does: any 1-based index from 1 to `dim`, a dimension the component can see. This is for rows numbered by position, which have no `pk` column to name. An exchange observation's `iexg` is a row number in `exchangedata`, from 1 to `nexg`. A bound fk takes no `scope` or `rule`.
 
 A cross-component `fk` resolves in the current context: against the singleton component (e.g. `sim-nam`), or the instance that owns this file (e.g. a reference from a model's package to that model's name file).
 

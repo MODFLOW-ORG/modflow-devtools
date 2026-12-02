@@ -360,6 +360,7 @@ observations:
         type: integer
         tagged: false
         index: true
+        fk: <=nexg
       boundname:
         type: string
         when: boundnames

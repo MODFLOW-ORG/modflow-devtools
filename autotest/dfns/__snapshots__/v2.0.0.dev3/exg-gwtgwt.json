@@ -335,7 +335,8 @@
         "iexg": {
           "type": "integer",
           "tagged": false,
-          "index": true
+          "index": true,
+          "fk": "<=nexg"
         },
         "boundname": {
           "type": "string",

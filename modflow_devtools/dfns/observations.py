@@ -120,8 +120,9 @@ _GWT_MODEL = _model("concentration")
 _GWE_MODEL = _model("temperature")
 _SWF_MODEL = _model("stage")
 
-# Exchanges: an id is a row number in EXCHANGEDATA, which has no pk column.
-_EXCHANGE = _all(_or_boundname(_index("iexg")), "flow-ja-face")
+# Exchanges: an id is a row number in EXCHANGEDATA, which has no pk column,
+# so the fk bounds it by the row count.
+_EXCHANGE = _all(_or_boundname(_index("iexg", fk="<=nexg")), "flow-ja-face")
 
 # CSUB
 _ICSUBNO = _index("icsubno", fk="packagedata.icsubno")
