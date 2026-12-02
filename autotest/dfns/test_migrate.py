@@ -913,7 +913,8 @@ def _obs_forms(field) -> list[tuple]:
     if isinstance(field, v2.Double):
         return [(("double", field.name),)]
     assert isinstance(field, v2.Integer) and field.index
-    return [(("index", field.fk.path if field.fk else None),)]
+    fk = field.fk
+    return [(("index", None if fk is None else fk.path or f"<={fk.bound}"),)]
 
 
 _CELL = ("cellid",)

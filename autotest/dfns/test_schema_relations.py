@@ -97,27 +97,29 @@ def test_keys_load_as_objects_and_dump_as_written(cls, toml, obj):
 
 
 def test_fk_bound():
-    """An fk may be a bound `<=dim`, any index in `1..dim`, written as the
-    path alone."""
-    fk = ForeignKey(path="<=nexg")
-    assert fk.bound == "nexg"
+    """An fk may be a bound, any index in `1..dim`, written `fk = "<=dim"`."""
+    fk = ForeignKey(bound="nexg")
     assert (fk.component, fk.block, fk.field, fk.simple) == (None, None, None, True)
-    assert ForeignKey(path="packages.pname").bound is None
     field = Integer.model_validate({"name": "iexg", "index": True, "fk": "<=nexg"})
     assert field.fk == fk
     assert field.model_dump(exclude_defaults=True)["fk"] == "<=nexg"
 
 
-@pytest.mark.parametrize("path", ["<=", "<=a.b", "<nexg", "<=n + 1"])
-def test_fk_bound_path_rejected(path):
-    with pytest.raises(ValueError, match="must be a hierarchical path"):
-        ForeignKey(path=path)
-
-
-@pytest.mark.parametrize("extra", [{"scope": "s"}, {"rule": "flow_model"}])
-def test_fk_bound_alone(extra):
-    with pytest.raises(ValueError, match="a bound fk takes no scope or rule"):
-        ForeignKey(path="<=nexg", **extra)
+@pytest.mark.parametrize(
+    "fk, match",
+    [
+        ("<=", "must be a dimension name"),
+        ("<=a.b", "must be a dimension name"),
+        ("<=n + 1", "must be a dimension name"),
+        ("<nexg", "must be a hierarchical path"),
+        ({"path": "a.b", "bound": "nexg"}, "exactly one of path, bound and key"),
+        ({"bound": "nexg", "scope": "s"}, "a bound fk takes no scope or rule"),
+        ({"bound": "nexg", "rule": "flow_model"}, "a bound fk takes no scope or rule"),
+    ],
+)
+def test_fk_bound_rejected(fk, match):
+    with pytest.raises(ValueError, match=match):
+        Integer(name="iexg", index=True, fk=fk)
 
 
 def test_pk_false_loads_as_none():
@@ -722,7 +724,7 @@ def _bound_obs_spec(fk="<=nlakes", index=True, cls=Integer) -> dict:
 def test_dfns_validate_bound_fk():
     spec = Dfns(components=_bound_obs_spec())
     fk = spec.components["gwf-lak"].observations["lak"].fields["ifno"].fk
-    assert fk == ForeignKey(path="<=nlakes")
+    assert fk == ForeignKey(bound="nlakes")
 
 
 @pytest.mark.parametrize(
@@ -963,8 +965,8 @@ def test_key_fk_parts():
 @pytest.mark.parametrize(
     "kwargs, match",
     [
-        ({}, "exactly one of path and key"),
-        ({"path": "a.b", "key": "k", "scope": "s"}, "exactly one of path and key"),
+        ({}, "exactly one of path, bound and key"),
+        ({"path": "a.b", "key": "k", "scope": "s"}, "exactly one of path, bound and key"),
         ({"key": "mover_provider"}, "needs a scope or rule"),
         ({"key": "a.b", "scope": "s"}, "must be a key set name"),
         ({"path": "a.b", "rule": "nope"}, "fk rule 'nope' is not one of"),
