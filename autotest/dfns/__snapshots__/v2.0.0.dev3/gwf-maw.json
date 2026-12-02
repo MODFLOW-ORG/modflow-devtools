@@ -826,8 +826,7 @@
             "ifno": {
               "type": "integer",
               "tagged": false,
-              "index": true,
-              "fk": "packagedata.ifno"
+              "index": true
             },
             "boundname": {
               "type": "string",
@@ -872,8 +871,7 @@
             "ifno": {
               "type": "integer",
               "tagged": false,
-              "index": true,
-              "fk": "packagedata.ifno"
+              "index": true
             },
             "boundname": {
               "type": "string",
