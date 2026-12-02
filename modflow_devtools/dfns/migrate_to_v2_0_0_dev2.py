@@ -1796,11 +1796,11 @@ _MOVER_KEYS: dict[str, tuple[str, str]] = {
 # and MAW one per connection, numbered through all features' connections
 # in feature order (`gwf-lak.f90` NLAKECONN; `gwf-maw.f90:935`,
 # `maxbound = sum(ngwfnodes)`, and `imap`).
-_BOUND_KEYS: dict[str, str] = {
-    "gwf-sfr": "packagedata.ifno",
-    "gwf-uzf": "packagedata.ifno",
-    "gwf-lak": "<=nlakeconn",
-    "gwf-maw": "<=ngwfnodes",
+_BOUND_KEYS: dict[str, v2.KeySet] = {
+    "gwf-sfr": v2.KeySet(path="packagedata.ifno"),
+    "gwf-uzf": v2.KeySet(path="packagedata.ifno"),
+    "gwf-lak": v2.KeySet(bound="nlakeconn"),
+    "gwf-maw": v2.KeySet(bound="ngwfnodes"),
 }
 
 
@@ -1836,11 +1836,11 @@ def _component_keys(
             keys[MOVER_PROVIDER] = v2.KeySet(path=provider, when="mover")
             keys[MOVER_RECEIVER] = v2.KeySet(path=receiver, when="mover")
         elif has_maxbound:
-            keys[MOVER_PROVIDER] = v2.KeySet(path="<=maxbound", when="mover")
+            keys[MOVER_PROVIDER] = v2.KeySet(bound="maxbound", when="mover")
     if name in _BOUND_KEYS:
-        keys[BOUND] = v2.KeySet(path=_BOUND_KEYS[name])
+        keys[BOUND] = _BOUND_KEYS[name]
     elif has_maxbound and not name.startswith("utl-"):
-        keys[BOUND] = v2.KeySet(path="<=maxbound")
+        keys[BOUND] = v2.KeySet(bound="maxbound")
     if name in ("gwt-ssm", "gwe-ssm"):
         sources = [b for b in ("sources", "fileinput") if _ssm_pname_keyed(blocks, b)]
         if len(sources) == 2:

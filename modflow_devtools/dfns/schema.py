@@ -323,27 +323,31 @@ class KeySet(BaseModel):
     `pname1` names, and each mover-capable package says which. Relationally,
     a supertype table each declaring component adds its rows to.
 
-    `path` is `block.field`, a list's (unscoped) pk or a string array, or a
-    bound `<=dim`, any index in `1..dim`. Written as the path alone.
+    One of:
 
-    It may instead be several `block.field` paths, columns of one type: the
-    set is their union, and as a supertype table's key, a value is unique
-    across them. SSM's `source`: a flow package is named in `sources` or
-    `fileinput`, not both (MF6's `isrctype`).
+    - `path`, `block.field`, a list's (unscoped) pk or a string array. Or
+      several `block.field` paths, columns of one type: the set is their
+      union, and as a supertype table's key, a value is unique across them.
+      SSM's `source`: a flow package is named in `sources` or `fileinput`,
+      not both (MF6's `isrctype`). Written as the path(s) alone.
+    - `bound`, a dimension: any index in `1..dim`. Written `"<=dim"`.
 
     `when`, as on a field, names a keyword in the component's options block
     that switches the key set on: without it, the component plays no part
     in the role. A package plays the mover roles only with MOVER set.
-    Written `{path, when}`."""
+    Written `{path, when}` or `{bound, when}`."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    path: str | tuple[str, ...]
+    path: str | tuple[str, ...] | None = None
+    bound: str | None = None
     when: str | None = None
 
     @field_validator("path", mode="before")
     @classmethod
     def _check_path(cls, v: Any) -> Any:
+        if v is None:
+            return v
         if isinstance(v, list | tuple):
             v = tuple(v)
             if not v:
@@ -355,44 +359,55 @@ class KeySet(BaseModel):
         for path in (v,) if isinstance(v, str) else v:
             if not isinstance(path, str):
                 raise ValueError(f"key set path {path!r} must be a string")
-            if path.startswith("<="):
-                if not isinstance(v, str):
-                    raise ValueError(
-                        f"key set path {path!r}: a bound can't be one of several paths"
-                    )
-                if _IDENT_RE.match(path[2:]):
-                    continue
-            else:
-                parts = path.split(".")
-                if len(parts) == 2 and all(_IDENT_RE.match(p) for p in parts):
-                    continue
-            raise ValueError(f"key set path {path!r} must be 'block.field' or a bound '<=dim'")
+            parts = path.split(".")
+            if len(parts) != 2 or not all(_IDENT_RE.match(p) for p in parts):
+                raise ValueError(f"key set path {path!r} must be 'block.field'")
         return v
+
+    @field_validator("bound")
+    @classmethod
+    def _check_bound(cls, v: str | None) -> str | None:
+        if v is not None and not _IDENT_RE.match(v):
+            raise ValueError(f"key set bound {v!r} must be a dimension name")
+        return v
+
+    @model_validator(mode="after")
+    def _check_form(self) -> "KeySet":
+        if (self.path is None) == (self.bound is None):
+            raise ValueError("a key set needs exactly one of path and bound")
+        return self
 
     @property
     def paths(self) -> tuple[str, ...]:
-        """The paths, one or more."""
+        """The paths, none for a bound."""
+        if self.path is None:
+            return ()
         return (self.path,) if isinstance(self.path, str) else self.path
 
-    @property
-    def bound(self) -> str | None:
-        """The dimension a `<=dim` path bounds the index by, or None."""
-        if isinstance(self.path, str) and self.path.startswith("<="):
-            return self.path[2:]
-        return None
+    def __str__(self) -> str:
+        """The path(s) or bound, as written."""
+        return f"<={self.bound}" if self.bound is not None else ", ".join(self.paths)
+
+
+def _load_keyset(v: Any) -> Any:
+    if isinstance(v, str) and v.startswith("<="):
+        return KeySet(bound=v[2:])
+    return KeySet.model_validate({"path": v}) if isinstance(v, str | list | tuple) else v
 
 
 def _dump_keyset(k: KeySet) -> Any:
-    path = k.path if isinstance(k.path, str) else list(k.path)
-    return path if k.when is None else {"path": path, "when": k.when}
+    if k.bound is not None:
+        short: Any = f"<={k.bound}"
+        table: dict[str, Any] = {"bound": k.bound}
+    else:
+        short = k.path if isinstance(k.path, str) else list(k.paths)
+        table = {"path": short}
+    return short if k.when is None else {**table, "when": k.when}
 
 
 KeySetT = Annotated[
     KeySet,
-    BeforeValidator(
-        lambda v: KeySet(path=v) if isinstance(v, str | list | tuple) else v,
-        json_schema_input_type=str | list[str] | KeySet,
-    ),
+    BeforeValidator(_load_keyset, json_schema_input_type=str | list[str] | KeySet),
     PlainSerializer(_dump_keyset),
 ]
 
@@ -1913,8 +1928,8 @@ def _validate_fk_fields(component: "ComponentBase", spec: "Dfns") -> None:
 
     An fk with a `key` names a key set declared by at least one component its
     scope can name (with a rule, by any component), and fits each
-    declaration: a `<=dim` path needs an integer index column, a
-    `block.field` path a column of the same type.
+    declaration: a bound needs an integer index column, a path a column of
+    the same type.
 
     An fk with a `bound` needs an integer index column, and a dimension the
     component can see.
@@ -1996,7 +2011,7 @@ def _validate_fk_fields(component: "ComponentBase", spec: "Dfns") -> None:
             raise ValueError(f"{where_fk}: no component {where_named} declares key {fk.key!r}")
         for target in declaring:
             keyset = (target.keys or {})[fk.key]
-            where = f"{where_fk}: {target.name}'s {keyset.path!r}"
+            where = f"{where_fk}: {target.name}'s '{keyset}'"
             if keyset.bound is not None:
                 if not (isinstance(field, Integer) and field.index is True):
                     raise ValueError(f"{where}: a '<=dim' key needs an integer index column")
@@ -2058,9 +2073,9 @@ def _keyset_column(component: "ComponentBase", path: str) -> "InputField":
 
 
 def _validate_keys(component: "ComponentBase", spec: "Dfns") -> None:
-    """Each declared key set's path is valid in the component: a list's
-    unscoped pk or a string array (see `_keyset_column`), or `<=dim` with a
-    dimension the component can see. Several paths name columns of one type.
+    """Each declared key set is valid in the component: a path names a
+    list's unscoped pk or a string array (see `_keyset_column`), and a bound
+    a dimension the component can see. Several paths name columns of one type.
     A `when` names a keyword option, as a field's does."""
     options = (component.blocks or {}).get("options")
     keywords = {n for n, f in (options.fields if options else {}).items() if isinstance(f, Keyword)}
@@ -2070,7 +2085,7 @@ def _validate_keys(component: "ComponentBase", spec: "Dfns") -> None:
             raise ValueError(f"{where}: when={keyset.when!r} names no keyword option")
         if keyset.bound is not None:
             if keyset.bound not in spec.input_dims(component.name):
-                raise ValueError(f"{where}: {keyset.path!r} names no dimension of {component.name}")
+                raise ValueError(f"{where}: '{keyset}' names no dimension of {component.name}")
             continue
         columns = [_keyset_column(component, path) for path in keyset.paths]
         if len({isinstance(c, Integer) for c in columns}) > 1:

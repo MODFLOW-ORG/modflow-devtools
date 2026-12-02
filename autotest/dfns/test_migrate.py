@@ -400,8 +400,8 @@ def test_migrate_mvr_keys(dfn_dir):
 
 
 # a package plays the mover roles only with MOVER set
-_PROVIDER = {"path": "<=maxbound", "when": "mover"}
-_BOUND = {"path": "<=maxbound"}
+_PROVIDER = {"bound": "maxbound", "when": "mover"}
+_BOUND = {"bound": "maxbound"}
 
 
 @pytest.mark.parametrize(
@@ -426,13 +426,13 @@ _BOUND = {"path": "<=maxbound"}
                 {
                     "mover_provider": {"path": "packagedata.ifno", "when": "mover"},
                     "mover_receiver": {"path": "packagedata.ifno", "when": "mover"},
-                    "bound": {"path": bound},
+                    "bound": bound,
                 },
             )
             for name, bound in (
-                ("gwf-sfr", "packagedata.ifno"),
-                ("gwf-maw", "<=ngwfnodes"),
-                ("gwf-uzf", "packagedata.ifno"),
+                ("gwf-sfr", {"path": "packagedata.ifno"}),
+                ("gwf-maw", {"bound": "ngwfnodes"}),
+                ("gwf-uzf", {"path": "packagedata.ifno"}),
             )
         ),
         (
@@ -440,7 +440,7 @@ _BOUND = {"path": "<=maxbound"}
             {
                 "mover_provider": {"path": "outlets.outletno", "when": "mover"},
                 "mover_receiver": {"path": "packagedata.ifno", "when": "mover"},
-                "bound": {"path": "<=nlakeconn"},
+                "bound": {"bound": "nlakeconn"},
             },
         ),
         # SSM names a flow package in sources or fileinput, not both
