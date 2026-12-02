@@ -676,6 +676,16 @@ def test_migrate_exchange_cellids(dfn_dir, name):
         assert (field.model, field.allow_zero) == (model, False)
 
 
+@pytest.mark.parametrize(
+    "name, model1, model2",
+    [("exg-gwfgwf", "gwf-nam", "gwf-nam"), ("exg-gwfgwt", "gwf-nam", "gwt-nam")],
+)
+def test_migrate_exchange_params_typed_by_model(dfn_dir, name, model1, model2):
+    """An exchange's two models are typed by the model types in its name."""
+    component = _migrate_dev3(dfn_dir, name)
+    assert component.params == {"model1": v2.Param(type=model1), "model2": v2.Param(type=model2)}
+
+
 def test_migrate_evt_petm0_when_option(dfn_dir):
     # Read only, and then always, with SURF_RATE_SPECIFIED.
     component = _migrate_dev3(dfn_dir, "gwf-evt")

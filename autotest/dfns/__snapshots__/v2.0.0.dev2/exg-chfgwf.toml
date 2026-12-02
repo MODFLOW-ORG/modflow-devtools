@@ -87,7 +87,7 @@ description = "is the factor used for the conductance calculation.  The definiti
 tagged = false
 
 [params.model1]
-type = "model"
+type = "chf-nam"
 
 [params.model2]
-type = "model"
+type = "gwf-nam"

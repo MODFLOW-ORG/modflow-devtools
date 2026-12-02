@@ -964,15 +964,15 @@ GWF6-GWF6 model.gwfgwf gwf_1 gwf_2
 1 5 10   1 5 1   1 50.0 50.0 100.0
 ```
 
-The first cellid is in `gwf_1`'s grid and the second in `gwf_2`'s, but nothing in the exchange file says which models those are. The binding's siblings do: `exgmnamea` and `exgmnameb`, which are references to `sim-nam`'s `models`. So every exchange declares two [parameters](#parameters), and the binding passes them:
+The first cellid is in `gwf_1`'s grid and the second in `gwf_2`'s, but nothing in the exchange file says which models those are. The binding's siblings do: `exgmnamea` and `exgmnameb`, which are references to `sim-nam`'s `models`. So every exchange declares two [parameters](#parameters), typed by the models it connects, and the binding passes them:
 
 ```toml
-# every exchange
+# exg-gwfgwf
 [params.model1]
-type = "model"
+type = "gwf-nam"
 
 [params.model2]
-type = "model"
+type = "gwf-nam"
 
 # sim-nam exchanges row
 [blocks.exchanges.fields.exchanges.item.fields.exgfile]

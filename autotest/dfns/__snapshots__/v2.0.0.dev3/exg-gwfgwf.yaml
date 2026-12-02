@@ -372,6 +372,6 @@ observations:
         tagged: false
 params:
   model1:
-    type: model
+    type: gwf-nam
   model2:
-    type: model
+    type: gwf-nam

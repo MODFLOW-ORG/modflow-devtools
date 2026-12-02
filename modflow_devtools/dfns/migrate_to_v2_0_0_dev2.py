@@ -1827,7 +1827,8 @@ _BOUND_KEYS: dict[str, str] = {
 # them (see `_ARGS`).
 #
 # - Every exchange (`exg-*`) has two models, named on `sim-nam`'s
-#   `exchanges` row, not in its own file. Its cellids name them.
+#   `exchanges` row, not in its own file, and typed by the exchange's name.
+#   Its cellids name them.
 # - An exchange's mover and GNC get them from the exchange. Under a model
 #   they're unset (null), which a cellid reads as that model.
 # - SPC and SPCA apply to the flow package SSM's `fileinput` row names
@@ -1844,6 +1845,17 @@ _PARAMS: dict[str, dict[str, v2.Param]] = {
     "utl-spc": {"target": v2.Param(type="package", rule=_SPC_TARGET)},
     "utl-spca": {"target": v2.Param(type=["gwf-rcha", "gwf-evta"], rule=_SPC_TARGET)},
 }
+
+
+def _exchange_params(name: str) -> dict[str, v2.Param]:
+    """An exchange's two models, typed by its name (`exg-gwfgwt` gives
+    `gwf-nam` and `gwt-nam`)."""
+    pair = name.removeprefix("exg-")
+    return {
+        "model1": v2.Param(type=f"{pair[:3]}-nam"),
+        "model2": v2.Param(type=f"{pair[3:]}-nam"),
+    }
+
 
 # The arguments each binding passes (see `v2.File.args`), as (block, file
 # field, args): a sibling of the file field with an fk, or the parent's own parameter,
@@ -2991,7 +3003,7 @@ def to_v2_0_0_dev2(
         "blocks": blocks or None,
         "dims": dims,
         "keys": _component_keys(name, blocks, dims or {}),
-        "params": _MODELS if name.startswith("exg-") else _PARAMS.get(name),
+        "params": _exchange_params(name) if name.startswith("exg-") else _PARAMS.get(name),
     }
     if name == "sim-nam":
         return v2.Simulation(**d)

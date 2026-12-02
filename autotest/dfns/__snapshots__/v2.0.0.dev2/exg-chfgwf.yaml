@@ -108,6 +108,6 @@ blocks:
           - nexg
 params:
   model1:
-    type: model
+    type: chf-nam
   model2:
-    type: model
+    type: gwf-nam

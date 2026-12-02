@@ -147,7 +147,7 @@ shape = [
 ]
 
 [params.model1]
-type = "model"
+type = "chf-nam"
 
 [params.model2]
-type = "model"
+type = "gwf-nam"

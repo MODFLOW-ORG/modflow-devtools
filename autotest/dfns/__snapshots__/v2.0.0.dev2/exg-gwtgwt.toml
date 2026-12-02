@@ -190,7 +190,7 @@ when = "boundnames"
 tagged = false
 
 [params.model1]
-type = "model"
+type = "gwt-nam"
 
 [params.model2]
-type = "model"
+type = "gwt-nam"
