@@ -189,5 +189,5 @@ index = true
 bound = "<=maxbound"
 
 [keys.mover_provider]
-path = "<=maxbound"
+bound = "maxbound"
 when = "mover"

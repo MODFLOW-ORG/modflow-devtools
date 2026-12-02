@@ -174,7 +174,7 @@
   "keys": {
     "bound": "<=maxbound",
     "mover_provider": {
-      "path": "<=maxbound",
+      "bound": "maxbound",
       "when": "mover"
     }
   }

@@ -62,5 +62,5 @@ description = "integer value specifying the maximum number of api boundary cells
 bound = "<=maxbound"
 
 [keys.mover_provider]
-path = "<=maxbound"
+bound = "maxbound"
 when = "mover"

@@ -985,10 +985,25 @@ def test_rule_fk_not_on_arrays_or_dynamic_keywords():
         String(name="x", tagged=False, dynamic=True, fk=fk)
 
 
-@pytest.mark.parametrize("path", ["a.b.c", "a", "<maxbound", ">=maxbound", "<=n + 1", "<="])
+@pytest.mark.parametrize("path", ["a.b.c", "a", "<maxbound", ">=maxbound", "<=maxbound"])
 def test_keyset_path_rejected(path):
-    with pytest.raises(ValueError, match=r"must be 'block\.field' or a bound"):
+    with pytest.raises(ValueError, match=r"must be 'block\.field'"):
         KeySet(path=path)
+
+
+@pytest.mark.parametrize(
+    "keys, match",
+    [
+        ("<=", "must be a dimension name"),
+        ("<=n + 1", "must be a dimension name"),
+        ("<=a.b", "must be a dimension name"),
+        ({"when": "mover"}, "exactly one of path and bound"),
+        ({"path": "a.b", "bound": "maxbound"}, "exactly one of path and bound"),
+    ],
+)
+def test_keyset_form_rejected(keys, match):
+    with pytest.raises(ValueError, match=match):
+        Package.model_validate({"name": "gwf-wel", "keys": {"bound": keys}})
 
 
 @pytest.mark.parametrize(
@@ -996,8 +1011,8 @@ def test_keyset_path_rejected(path):
     [
         ([], "at least one path"),
         (["a.b", "a.b"], "repeat a path"),
-        (["a.b", "<=maxbound"], "a bound can't be one of several paths"),
-        (["a.b", "a.b.c"], r"must be 'block\.field' or a bound"),
+        (["a.b", "<=maxbound"], r"must be 'block\.field'"),
+        (["a.b", "a.b.c"], r"must be 'block\.field'"),
     ],
 )
 def test_keyset_paths_rejected(path, match):
@@ -1011,7 +1026,7 @@ def test_keyset_paths():
     assert ks.path == ("sources.pname", "fileinput.pname")
     assert ks.paths == ks.path and ks.bound is None
     assert KeySet(path=["a.b"]) == KeySet(path="a.b")
-    assert KeySet(path="<=maxbound").paths == ("<=maxbound",)
+    assert KeySet(bound="maxbound").paths == ()
     pkg = Package.model_validate(
         {"name": "gwt-ssm", "keys": {"source": ["sources.pname", "fileinput.pname"]}}
     )
@@ -1021,25 +1036,26 @@ def test_keyset_paths():
 
 
 def test_keyset_bound():
-    assert KeySet(path="<=maxbound").bound == "maxbound"
+    assert KeySet(bound="maxbound").bound == "maxbound"
     assert KeySet(path="outlets.outletno").bound is None
 
 
 def test_keys_load_and_dump_as_paths():
     pkg = Package.model_validate({"name": "gwf-wel", "keys": {"bound": "<=maxbound"}})
-    assert pkg.keys == {"bound": KeySet(path="<=maxbound")}
+    assert pkg.keys == {"bound": KeySet(bound="maxbound")}
     assert pkg.model_dump(exclude_defaults=True)["keys"] == {"bound": "<=maxbound"}
 
 
 def test_keys_with_when_load_and_dump_as_tables():
-    """A key set switched on by an option is written `{path, when}`; one
-    without stays its path alone."""
+    """A key set switched on by an option is written `{path, when}` or
+    `{bound, when}`; one without stays its path or `<=dim` alone."""
     keys = {
-        "mover_provider": {"path": "<=maxbound", "when": "mover"},
+        "mover_provider": {"bound": "maxbound", "when": "mover"},
+        "mover_receiver": {"path": "packagedata.ifno", "when": "mover"},
         "bound": "<=maxbound",
     }
     pkg = Package.model_validate({"name": "gwf-wel", "keys": keys})
-    assert pkg.keys["mover_provider"] == KeySet(path="<=maxbound", when="mover")
+    assert pkg.keys["mover_provider"] == KeySet(bound="maxbound", when="mover")
     assert pkg.model_dump(exclude_defaults=True)["keys"] == keys
 
 
@@ -1160,8 +1176,8 @@ def _mover_pkgs(lak_keys=None, wel_keys=None, wel_options=("mover",)):
         keys=wel_keys
         if wel_keys is not None
         else {
-            "mover_provider": KeySet(path="<=maxbound"),
-            "bound": KeySet(path="<=maxbound"),
+            "mover_provider": KeySet(bound="maxbound"),
+            "bound": KeySet(bound="maxbound"),
         },
     )
     return {"gwf-lak": lak, "gwf-wel": wel}
@@ -1277,7 +1293,7 @@ def test_dfns_validate_key_bound_needs_index():
     [
         (KeySet(path="nope.ifno"), "'nope' is not a list block"),
         (KeySet(path="outlets.nope"), "'nope' is not the pk of list"),
-        (KeySet(path="<=nodim"), "names no dimension of gwf-lak"),
+        (KeySet(bound="nodim"), "names no dimension of gwf-lak"),
     ],
 )
 def test_dfns_validate_keyset_bad(keyset, match):
@@ -1289,11 +1305,11 @@ def test_dfns_validate_keyset_bad(keyset, match):
 def test_dfns_validate_keyset_when():
     """A key set's `when` names a keyword option, as a field's does."""
     pkgs = _mover_pkgs(
-        wel_keys={"mover_provider": KeySet(path="<=maxbound", when="mover")},
+        wel_keys={"mover_provider": KeySet(bound="maxbound", when="mover")},
     )
     Dfns(components=_ctx_mvr(**pkgs))
     pkgs = _mover_pkgs(
-        wel_keys={"mover_provider": KeySet(path="<=maxbound", when="nope")},
+        wel_keys={"mover_provider": KeySet(bound="maxbound", when="nope")},
     )
     with pytest.raises(ValueError, match="when='nope' names no keyword option"):
         Dfns(components=_ctx_mvr(**pkgs))

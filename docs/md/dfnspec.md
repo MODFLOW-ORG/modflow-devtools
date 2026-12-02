@@ -201,7 +201,7 @@ If a component does not provide a `memory` catalog, all memory-managed variables
 
 #### `keys`
 
-`{string: string | [string] | {path, when}} (default: {})`. Named key sets: what a foreign key elsewhere can name with `key`, when the instance it references can be one of several component types, or a key spanning several lists. See [Key sets](#key-sets).
+`{string: string | [string] | {path, when} | {bound, when}} (default: {})`. Named key sets: what a foreign key elsewhere can name with `key`, when the instance it references can be one of several component types, or a key spanning several lists. See [Key sets](#key-sets).
 
 ### Component types
 
@@ -956,7 +956,7 @@ mover_receiver = { path = "packagedata.ifno", when = "mover" }
 
 # gwf-wel, and other standard boundary packages with a MOVER option
 [keys]
-mover_provider = { path = "<=maxbound", when = "mover" }
+mover_provider = { bound = "maxbound", when = "mover" }
 bound = "<=maxbound"
 ```
 
@@ -970,10 +970,10 @@ fk = { scope = "pname1", key = "mover_provider" }
 fk = { scope = "pname2", key = "mover_receiver" }
 ```
 
-A key set is written as its path, which is either:
+A key set is either:
 
-- `"block.field"`: a list's unscoped `pk`, or a string array, as for an `fk`'s path within a component;
-- a bound `"<=dim"`, using the [Bounds](#bounds) syntax: any 1-based index from 1 to `dim`, a dimension the component can see. MODFLOW 6 checks a mover's ids against the package's size, not its rows (`Mover.f90:152-158`, `174-180`). A period block's list may differ by period, and its largest size is `maxbound`.
+- a path, `"block.field"`: a list's unscoped `pk`, or a string array, as for an `fk`'s path within a component;
+- a bound, written `"<=dim"` using the [Bounds](#bounds) syntax: any 1-based index from 1 to `dim`, a dimension the component can see. MODFLOW 6 checks a mover's ids against the package's size, not its rows (`Mover.f90:152-158`, `174-180`). A period block's list may differ by period, and its largest size is `maxbound`.
 
 Or it's written as several `"block.field"` paths, columns of one type. The key set is then their union, and since it's a supertype table, its key spans them: a value appears at most once across all of them. That's how a key spans two lists. SSM names a flow package in `sources` or `fileinput`, not both. MODFLOW 6 records each package's source type in one array, `isrctype`, and rejects a second (`tsp-ssm.f90:814-821`, `912-919`):
 
@@ -983,15 +983,15 @@ Or it's written as several `"block.field"` paths, columns of one type. The key s
 source = ["sources.pname", "fileinput.pname"]
 ```
 
-A key set needn't be named by any `fk`; this one is there for its key. A bound can't be one of several paths.
+A key set needn't be named by any `fk`; this one is there for its key.
 
-A key set may be switched on by an option, written `{ path = "<path>", when = "<keyword>" }`. As for a field's [`when`](#when), the keyword is one in the component's `options` block. Without it set, the component has no keys in the set, so it doesn't play the role and an `fk` naming it fails. MODFLOW 6 rejects a mover row naming a package without its `MOVER` option set (`gwf-mvr.f90:942-971`), so every mover role has `when = "mover"`. The same check also covers `gwf-mvr`'s `packages` block, whose rows needn't be named by any period row: the [rule](#rules) `mover_enabled` says a listed package must play a mover role.
+A key set may be switched on by an option, written `{ path = "<path>", when = "<keyword>" }`, or for a bound `{ bound = "<dim>", when = "<keyword>" }`. As for a field's [`when`](#when), the keyword is one in the component's `options` block. Without it set, the component has no keys in the set, so it doesn't play the role and an `fk` naming it fails. MODFLOW 6 rejects a mover row naming a package without its `MOVER` option set (`gwf-mvr.f90:942-971`), so every mover role has `when = "mover"`. The same check also covers `gwf-mvr`'s `packages` block, whose rows needn't be named by any period row: the [rule](#rules) `mover_enabled` says a listed package must play a mover role.
 
 A component that doesn't declare a role can't be named by an `fk` with that `key`. A validator checks that:
 
 - each `key` an `fk` uses is declared by at least one component its scope can name (with a rule, by any component);
-- each declared `path` is valid in its component;
-- a `<=dim` path is referenced only by an integer column with `index: true`, and a `"block.field"` path by a column of the same type.
+- each declared path is valid in its component, and each bound names a dimension it can see;
+- a bound is referenced only by an integer column with `index: true`, and a path by a column of the same type.
 
 The roles in MODFLOW 6:
 
