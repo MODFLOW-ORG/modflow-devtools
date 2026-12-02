@@ -968,7 +968,7 @@ _NAME = ("boundname",)
         ("gwf-wel", "wel", [(_CELL,), (_NAME,)]),
         ("gwf-nam", "flow-ja-face", [(_CELL, _CELL)]),
         # an exchange id is a row number in exchangedata, which has no pk
-        ("exg-gwegwe", "flow-ja-face", [(("index", None),), (_NAME,)]),
+        ("exg-gwegwe", "flow-ja-face", [(("index", "<=nexg"),), (_NAME,)]),
     ],
 )
 def test_migrate_observations(dfn_dir, name, obstype, forms):

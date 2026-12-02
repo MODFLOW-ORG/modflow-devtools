@@ -144,6 +144,12 @@ class Keyword(_DerivedTagged):
 
 _IDENT_RE = re.compile(r"^[A-Za-z_]\w*$")
 
+
+def _is_bound_path(path: str) -> bool:
+    """Whether a key path is a bound `<=dim`."""
+    return path.startswith("<=") and bool(_IDENT_RE.match(path[2:]))
+
+
 # Named rules an fk can carry (see `ForeignKey.rule`): constraints the spec
 # states in prose (`docs/md/dfnspec.md`, "Rules") and consumers implement in
 # code, like JSON Schema's `format`. Each names a subset of the fk's target
@@ -190,7 +196,8 @@ class ForeignKey(BaseModel):
       sibling column, that column qualifies the reference: within a
       component, it matches the target pk's own scope; across components, it
       picks the target component's instance. Written `fk = "<path>"` when
-      unscoped.
+      unscoped. Or a bound `<=dim`, any index in `1..dim`, for rows numbered
+      by position, with no column to name (see `KeySet`).
     - `key`, with a `scope` or `rule`: a key set (see `KeySet`) that the
       component of the picked instance declares, by name, in its `keys`. For
       an instance whose type is known only at runtime (MVR's `id1`).
@@ -214,11 +221,12 @@ class ForeignKey(BaseModel):
         if v is None:
             return v
         parts = v.split(".")
-        if len(parts) not in (2, 3) or not all(parts):
-            raise ValueError(
-                f"fk path {v!r} must be a hierarchical path ('[component.]block.field')"
-            )
-        return v
+        if _is_bound_path(v) or (not v.startswith("<") and len(parts) in (2, 3) and all(parts)):
+            return v
+        raise ValueError(
+            f"fk path {v!r} must be a hierarchical path ('[component.]block.field') "
+            "or a bound '<=dim'"
+        )
 
     @field_validator("key")
     @classmethod
@@ -240,6 +248,8 @@ class ForeignKey(BaseModel):
             raise ValueError("an fk needs exactly one of path and key")
         if self.key is not None and self.scope is None and self.rule is None:
             raise ValueError("an fk with a key needs a scope or rule, which picks the instance")
+        if self.bound is not None and (self.scope is not None or self.rule is not None):
+            raise ValueError("a bound fk takes no scope or rule")
         return self
 
     @property
@@ -248,21 +258,32 @@ class ForeignKey(BaseModel):
         return self.path is not None and self.scope is None and self.rule is None
 
     @property
+    def bound(self) -> str | None:
+        """The dimension a `<=dim` path bounds the index by, or None."""
+        if self.path is not None and _is_bound_path(self.path):
+            return self.path[2:]
+        return None
+
+    @property
     def component(self) -> str | None:
         """The target component, or None for this one (or for a key, whose
-        target is resolved at runtime)."""
-        if self.path is None:
+        target is resolved at runtime, or a bound)."""
+        if self.path is None or self.bound is not None:
             return None
         parts = self.path.split(".")
         return parts[0] if len(parts) == 3 else None
 
     @property
     def block(self) -> str | None:
-        return self.path.split(".")[-2] if self.path is not None else None
+        if self.path is None or self.bound is not None:
+            return None
+        return self.path.split(".")[-2]
 
     @property
     def field(self) -> str | None:
-        return self.path.split(".")[-1] if self.path is not None else None
+        if self.path is None or self.bound is not None:
+            return None
+        return self.path.split(".")[-1]
 
 
 # Keys load from their TOML shorthand (`pk = true`, `fk = "<path>"`,
@@ -342,7 +363,7 @@ class KeySet(BaseModel):
                     raise ValueError(
                         f"key set path {path!r}: a bound can't be one of several paths"
                     )
-                if _IDENT_RE.match(path[2:]):
+                if _is_bound_path(path):
                     continue
             else:
                 parts = path.split(".")
@@ -1898,12 +1919,22 @@ def _validate_fk_fields(component: "ComponentBase", spec: "Dfns") -> None:
     declaration: a `<=dim` path needs an integer index column, a
     `block.field` path a column of the same type.
 
+    An fk with a bound `<=dim` path needs an integer index column, and a
+    dimension the component can see.
+
     Observation fields (see `ObservationField`) are checked like a list item's.
     """
 
     def _check_fk(field: "InputField", fk: ForeignKey, fields: dict) -> None:
         if fk.key is not None:
             _check_key(field, fk, fields)
+            return
+        if fk.bound is not None:
+            where_fk = f"Field {field.name!r} fk={fk.path!r}"
+            if not (isinstance(field, Integer) and field.index is True):
+                raise ValueError(f"{where_fk}: a '<=dim' fk needs an integer index column")
+            if fk.bound not in spec.input_dims(component.name):
+                raise ValueError(f"{where_fk}: names no dimension of {component.name}")
             return
         assert fk.path is not None and fk.block is not None and fk.field is not None
         where_fk = f"Field {field.name!r} fk={fk.path!r}"
