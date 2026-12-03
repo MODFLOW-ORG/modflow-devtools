@@ -51,6 +51,36 @@ class BinaryArrayExtension(SingleFileSnapshotExtension):
         return buffer.getvalue()
 
 
+class ApproxArrayExtension(BinaryArrayExtension):
+    """
+    Binary snapshot of a NumPy array, compared within a tolerance.
+    Numeric fields match if within ``atol + rtol * abs(expected)``,
+    with NaNs equal. Dtype, shape, and non-numeric fields must match
+    exactly. Use ``approx_array_snapshot`` to set the tolerance.
+    Snapshots are loaded with pickling allowed, to support object
+    (e.g. string) fields, so they warrant the same trust as test code.
+    """
+
+    atol = 0.0
+    rtol = 0.0
+
+    def matches(self, *, serialized_data, snapshot_data) -> bool:
+        if snapshot_data is None:
+            return False
+        received = np.load(BytesIO(serialized_data), allow_pickle=True)
+        expected = np.load(BytesIO(snapshot_data), allow_pickle=True)
+        if received.dtype != expected.dtype or received.shape != expected.shape:
+            return False
+        return self._close(received, expected)
+
+    def _close(self, a, b) -> bool:
+        if a.dtype.names:
+            return all(self._close(a[name], b[name]) for name in a.dtype.names)
+        if np.issubdtype(a.dtype, np.number):
+            return np.allclose(a, b, rtol=self.rtol, atol=self.atol, equal_nan=True)
+        return np.array_equal(a, b)
+
+
 class TextArrayExtension(SingleFileSnapshotExtension):
     """
     Text snapshot of a NumPy array. Flattens the array before writing.
@@ -125,6 +155,23 @@ def snapshot(request, snapshot_disable) -> Union[MatchAnything, "SnapshotAsserti
 @pytest.fixture
 def array_snapshot(snapshot, snapshot_disable):
     return MatchAnything() if snapshot_disable else snapshot.use_extension(BinaryArrayExtension)
+
+
+@pytest.fixture
+def approx_array_snapshot(snapshot, snapshot_disable):
+    """Factory for binary array snapshots compared within a tolerance."""
+
+    def factory(atol: float = 0.0, rtol: float = 0.0):
+        if snapshot_disable:
+            return MatchAnything()
+        extension = type(
+            ApproxArrayExtension.__name__,
+            (ApproxArrayExtension,),
+            {"atol": atol, "rtol": rtol},
+        )
+        return snapshot.use_extension(extension)
+
+    return factory
 
 
 @pytest.fixture
