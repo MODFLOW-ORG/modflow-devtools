@@ -5,6 +5,7 @@ Snapshot testing is a form of regression testing in which a "snapshot" of the re
 - `array_snapshot`: saves an array in a binary file for compact storage, can be inspected programmatically with `np.load()`
 - `text_array_snapshot`: flattens an array and stores it in a text file, compromise between readability and disk usage
 - `readable_array_snapshot`: stores an array in a text file in its original shape, easy to inspect but largest on disk
+- `approx_array_snapshot`: like `array_snapshot`, but compares numeric values within a tolerance (see below)
 
 By default, tests run in comparison mode. This means a newly written test using any of the snapshot fixtures will fail until a snapshot is created. Snapshots can be created/updated by running pytest with the `--snapshot-update` flag.
 
@@ -15,6 +16,19 @@ To use snapshot fixtures, add the following line to a test file or `conftest.py`
 ```python
 pytest_plugins = ["modflow_devtools.snapshots"]
 ```
+
+## Approximate comparison
+
+`approx_array_snapshot` is a factory taking `atol` and `rtol`. Numeric fields match if within `atol + rtol * abs(expected)`, with NaNs equal. Dtype, shape, and non-numeric fields of structured arrays must match exactly.
+
+```python
+def test_heads(approx_array_snapshot):
+    assert approx_array_snapshot(atol=1e-6) == heads
+```
+
+This is useful when results vary slightly with platform, compiler, or solver roundoff. If values are rounded before snapshotting, a change smaller than the rounding precision can still flip the last rounded digit, so set `atol` to slightly more than one unit in that digit (e.g. `1.1e-6` for values rounded to 6 decimals).
+
+With `--snapshot-update`, comparison is exact, so any difference rewrites the snapshot. Use `-k` to limit an update to the tests whose changes you mean to accept.
 
 ## Disable snapshots
 
