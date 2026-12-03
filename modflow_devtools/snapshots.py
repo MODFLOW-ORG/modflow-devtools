@@ -158,12 +158,18 @@ def array_snapshot(snapshot, snapshot_disable):
 
 
 @pytest.fixture
-def approx_array_snapshot(snapshot, snapshot_disable):
-    """Factory for binary array snapshots compared within a tolerance."""
+def approx_array_snapshot(request, snapshot, snapshot_disable):
+    """
+    Factory for binary array snapshots compared within a tolerance.
+    With --snapshot-update, comparison is exact, so any difference
+    rewrites the snapshot.
+    """
 
     def factory(atol: float = 0.0, rtol: float = 0.0):
         if snapshot_disable:
             return MatchAnything()
+        if request.config.option.update_snapshots:
+            return snapshot.use_extension(BinaryArrayExtension)
         extension = type(
             ApproxArrayExtension.__name__,
             (ApproxArrayExtension,),

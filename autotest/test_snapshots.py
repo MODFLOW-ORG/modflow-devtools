@@ -172,3 +172,30 @@ def test_approx_array_snapshot_disable(disable):
     if disable:
         args.append("--snapshot-disable")
     assert pytest.main(args) == (ExitCode.OK if disable else ExitCode.TESTS_FAILED)
+
+
+@pytest.mark.meta("test_approx_array_snapshot_update")
+def test_approx_array_snapshot_update_inner(approx_array_snapshot):
+    assert approx_array_snapshot(atol=0.1) == snapshot_array + 0.01
+
+
+def test_approx_array_snapshot_update(tmp_path):
+    inner_fn = test_approx_array_snapshot_update_inner.__name__
+    snapshot_path = snapshots_path / module_path.stem / f"{inner_fn}.npy"
+    np.save(snapshot_path, snapshot_array)
+    try:
+        args = [
+            __file__,
+            "-v",
+            "-s",
+            "-k",
+            inner_fn,
+            "-M",
+            "test_approx_array_snapshot_update",
+            "--snapshot-update",
+            f"--rootdir={tmp_path}",
+        ]
+        assert pytest.main(args) == ExitCode.OK
+        assert np.array_equal(np.load(snapshot_path), snapshot_array + 0.01)
+    finally:
+        snapshot_path.unlink(missing_ok=True)

@@ -28,7 +28,7 @@ def test_heads(approx_array_snapshot):
 
 This is useful when results vary slightly with platform, compiler, or solver roundoff. If values are rounded before snapshotting, a change smaller than the rounding precision can still flip the last rounded digit, so set `atol` to slightly more than one unit in that digit (e.g. `1.1e-6` for values rounded to 6 decimals).
 
-A snapshot within tolerance is not rewritten by `--snapshot-update`, so stored values can drift from current results. Regenerate snapshots periodically (e.g. at each release of the program under test) by deleting them and rerunning with `--snapshot-update`.
+With `--snapshot-update`, comparison is exact, so any difference rewrites the snapshot. Use `-k` to limit an update to the tests whose changes you mean to accept.
 
 ## Disable snapshots
 
