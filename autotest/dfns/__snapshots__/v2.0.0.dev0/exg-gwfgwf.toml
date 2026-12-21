@@ -2,6 +2,9 @@ name = "exg-gwfgwf"
 advanced = false
 multi = true
 schema_version = "2.0.0.dev0"
+subcomponents = [
+    "gwf-gnc",
+]
 
 [fkeys.gnc_filerecord]
 parent = "parent_model_or_package"

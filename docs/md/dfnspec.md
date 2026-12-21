@@ -10,6 +10,7 @@ This document describes the MODFLOW 6 component definition (DFN) system. This sy
     - [`blocks`](#blocks)
     - [`parent`](#parent)
     - [`ftype`](#ftype)
+    - [`developmode`](#developmode)
     - [`schema_version`](#schema_version)
     - [`dims`](#dims)
     - [`memory`](#memory)
@@ -39,7 +40,7 @@ This document describes the MODFLOW 6 component definition (DFN) system. This sy
     - [`description`](#description)
     - [`optional`](#optional)
     - [`default`](#default)
-    - [`developmode`](#developmode)
+    - [`developmode`](#developmode-1)
     - [`netcdf`](#netcdf)
     - [`tagged`](#tagged)
   - [Scalars](#scalars)
@@ -176,6 +177,10 @@ A component that other components' input files link (see [File](#file)), such as
 #### `ftype`
 
 `string | null (default: null)`. The token naming the component's file type in name files and file records, e.g. `GWF6` for `gwf-nam`, `DIS6` for `gwf-dis`, `IMS6` for `sln-ims`, `GWF6-GWF6` for `exg-gwfgwf`. Array-based variants share their base's token: `gwf-rcha` is `RCH6`, `gwf-chdg` is `CHD6`, and MODFLOW 6 picks the variant from the file's own `READASARRAYS`/`READARRAYGRID` option. Within a component's children, one token names one component, or a base and its variants (an **ftype family**). `null` only for the simulation name file. See [`component_ftype`](#component_ftype).
+
+#### `developmode`
+
+`boolean (default: false)`. Feature flag indicating that the component is not released yet, only allowed in develop mode builds. If a model has it, so must its exchanges, and its packages unless a released model can also have them.
 
 #### `schema_version`
 

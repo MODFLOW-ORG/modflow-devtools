@@ -4,6 +4,7 @@
   "name": "chf-cxs",
   "parent": "chf-nam",
   "ftype": "CXS6",
+  "developmode": true,
   "dims": {
     "nsections": {
       "value": "nsections"

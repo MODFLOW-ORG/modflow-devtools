@@ -4,6 +4,7 @@
   "name": "olf-nam",
   "parent": "sim-nam",
   "ftype": "OLF6",
+  "developmode": true,
   "dependent_variable": "stage",
   "runtime_dims": {
     "nja": {

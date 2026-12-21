@@ -4,6 +4,7 @@
   "name": "chf-disv1d",
   "parent": "chf-nam",
   "ftype": "DISV1D6",
+  "developmode": true,
   "dims": {
     "nodes": {
       "value": "nodes",

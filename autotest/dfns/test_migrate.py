@@ -24,7 +24,7 @@ from modflow_devtools.dfns.migrate_to_v2_0_0_dev3 import to_v2_0_0_dev3
 FORMATS = ["yaml", "toml", "json"]
 MF6_OWNER = "MODFLOW-ORG"
 MF6_REPO = "modflow6"
-MF6_REF = "65278c938a0c6e742b52fa7398b35a9aea6c0752"
+MF6_REF = "4e143b852638eeaa8bf8c3d8b93af58471219fd7"
 
 
 def _load(path: Path, fmt: str) -> dict:
@@ -282,7 +282,7 @@ def test_migrate_list_shape_bounds(dfn_dir, name, block, shape):
             ["crosssections", "diversions", "initialstages"],
             ["packagedata", "connectiondata"],
         ),
-        ("gwf-lak", ["outlets"], ["packagedata", "connectiondata"]),
+        ("gwf-lak", ["outlets", "connectiondata"], ["packagedata"]),
         ("sln-ims", ["nonlinear", "linear"], []),
     ],
 )
@@ -414,10 +414,10 @@ _BOUND = {"bound": "maxbound"}
         ("gwf-riv", {"mover_provider": _PROVIDER, "bound": _BOUND}),
         ("gwf-welg", {"mover_provider": _PROVIDER, "bound": _BOUND}),
         ("gwf-api", {"mover_provider": _PROVIDER, "bound": _BOUND}),
-        ("gwt-api", {"mover_provider": _PROVIDER, "bound": _BOUND}),
         # no MOVER option
         ("gwf-chd", {"bound": _BOUND}),
         ("gwt-src", {"bound": _BOUND}),
+        ("gwt-api", {"bound": _BOUND}),
         # advanced: provide and receive by feature, LAK by outlet and lake;
         # bounds are features (SFR, UZF) or connections (MAW, LAK)
         *(
@@ -482,6 +482,48 @@ def test_migrate_scoped_index_keys(dfn_dir):
     idv = period.fields["sfrsetting"].arms["diversionrecord"].fields["idv"]
     assert (idv.pk, idv.fk) == (None, v2.ForeignKey(path="diversions.idv", scope="ifno"))
     assert _fix_scoped_index_keys("gwf-sfr", sfr.blocks) == sfr.blocks
+
+
+def test_migrate_maw_connection_status(dfn_dir, tmp_path):
+    """CONNECTION_STATUS names a connection of its well. DFNs without it
+    still migrate."""
+    period = _migrate_dev3(dfn_dir, "gwf-maw").blocks["period"]
+    icon = period.fields["stress_period_data"].item.fields["mawsetting"]
+    icon = icon.arms["connection_statusrecord"].fields["icon"]
+    assert (icon.pk, icon.fk) == (None, v2.ForeignKey(path="connectiondata.icon", scope="ifno"))
+
+    (tmp_path / "common.dfn").write_text((dfn_dir / "common.dfn").read_text())
+    paragraphs = (dfn_dir / "gwf-maw.dfn").read_text().split("\n\n")
+    names = ("connection_status", "connection_statusrecord", "icon", "connstatus")
+    kept = [
+        p.replace(" connection_statusrecord", "")
+        for p in paragraphs
+        if not ("block period" in p and any(f"name {n}\n" in p for n in names))
+    ]
+    (tmp_path / "gwf-maw.dfn").write_text("\n\n".join(kept))
+    period = _migrate_dev3(tmp_path, "gwf-maw").blocks["period"]
+    assert "icon" not in period.get_fields(recurse=True)
+
+
+def test_migrate_memory_excludes_period_keywords(dev3):
+    """A period keyword only selects a setting, with no variable of its own."""
+    out, _ = dev3
+    for name, component in v2.Dfns.load(out).components.items():
+        if (period := (component.blocks or {}).get("period")) is None:
+            continue
+        period_fields = period.get_fields(recurse=True)
+        for var_name, var in (component.memory or {}).items():
+            if var.set_in == "rp" and isinstance(var.source, str):
+                assert not isinstance(period_fields.get(var.source), v2.Keyword), (name, var_name)
+
+
+def test_migrate_ims_linear_memory(dfn_dir):
+    """The catalog has the linear settings' variables, not their input strings."""
+    memory = _migrate_dev3(dfn_dir, "sln-ims").memory
+    assert memory["ilinmeth"].source == "linear_acceleration"
+    assert memory["iord"].source == "reordering_method"
+    assert memory["level"].set_in == "ar"
+    assert not {"linear_accel", "reorder_method"} & set(memory)
 
 
 def test_migrate_maw_angledata(dfn_dir):
@@ -1417,3 +1459,11 @@ def test_migrate_ssm_pname(dfn_dir, name):
         assert pname.pk == v2.PrimaryKey()
         assert pname.fk == v2.ForeignKey(path="gwf-nam.packages.pname", rule="flow_model")
     assert _fix_ssm_relations(name, blocks) == blocks
+
+
+@pytest.mark.parametrize("convert", [to_v2_0_0_dev2, to_v2_0_0_dev3])
+@pytest.mark.parametrize("header, developmode", [("# mf6 developmode\n", True), ("", False)])
+def test_migrate_component_developmode(convert, header, developmode):
+    dfn = f"# --- chf ic options ---\n{header}\nblock options\nname print_input\ntype keyword\n"
+    fields, meta = Dfn.load_dfn(io.StringIO(dfn))
+    assert convert("chf-ic", fields, meta).developmode is developmode

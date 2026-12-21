@@ -4,6 +4,7 @@
   "name": "exg-chfgwf",
   "parent": "sim-nam",
   "ftype": "CHF6-GWF6",
+  "developmode": true,
   "multi": true,
   "subtype": "exchange",
   "dims": {

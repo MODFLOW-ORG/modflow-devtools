@@ -4,6 +4,7 @@
   "name": "olf-evp",
   "parent": "olf-nam",
   "ftype": "EVP6",
+  "developmode": true,
   "multi": true,
   "subtype": "stress",
   "dims": {

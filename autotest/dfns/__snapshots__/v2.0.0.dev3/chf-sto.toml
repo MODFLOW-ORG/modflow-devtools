@@ -3,6 +3,7 @@ schema_version = "2.0.0.dev3"
 name = "chf-sto"
 parent = "chf-nam"
 ftype = "STO6"
+developmode = true
 
 [blocks.options.fields.save_flows]
 type = "keyword"
@@ -47,8 +48,4 @@ type = "integer"
 [memory.export_ascii]
 set_in = "ar"
 source = "export_array_ascii"
-type = "logical"
-
-[memory.steady_state]
-set_in = "rp"
 type = "logical"

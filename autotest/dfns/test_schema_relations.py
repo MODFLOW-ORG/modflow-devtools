@@ -1418,3 +1418,43 @@ def test_dfns_validate_multi_path_keyset_types_differ():
 def test_dfns_validate_rule_key_undeclared():
     with pytest.raises(ValueError, match="no component in the spec declares key 'nope'"):
         Dfns(components=_ctx_transport(spc_key="nope"))
+
+
+def _developmode_spec(**developmode) -> dict:
+    """A released and an unreleased model, with a package each, an exchange
+    between them, and a package either may have."""
+    components = [
+        Model(name="gwf-nam", parent="sim-nam", ftype="GWF6"),
+        Model(name="chf-nam", parent="sim-nam", ftype="CHF6"),
+        Package(name="gwf-ic", parent="gwf-nam"),
+        Package(name="chf-ic", parent="chf-nam"),
+        Package(name="exg-chfgwf", parent="sim-nam", ftype="CHF6-GWF6", subtype="exchange"),
+        Package(name="utl-obs", parent=["gwf-nam", "chf-nam"], subtype="utility"),
+    ]
+    return {
+        c.name: c.model_copy(
+            update={"developmode": developmode.get(c.name.replace("-", "_"), False)}
+        )
+        for c in components
+    }
+
+
+def test_dfns_validate_developmode():
+    Dfns(components=_developmode_spec())
+    Dfns(components=_developmode_spec(chf_nam=True, chf_ic=True, exg_chfgwf=True))
+
+
+def test_dfns_validate_developmode_package_in_released_model():
+    Dfns(components=_developmode_spec(gwf_ic=True))
+
+
+@pytest.mark.parametrize(
+    "flags, name",
+    [
+        ({"chf_ic": True}, "exg-chfgwf"),
+        ({"exg_chfgwf": True}, "chf-ic"),
+    ],
+)
+def test_dfns_validate_developmode_model_not_covered(flags, name):
+    with pytest.raises(ValueError, match=f"{name}: must be developmode"):
+        Dfns(components=_developmode_spec(chf_nam=True, **flags))

@@ -59,7 +59,7 @@ gncdata:
   gncdata:
     block: gncdata
     type: recarray
-    shape: (maxbound)
+    shape: (numgnc)
     reader: urword
     item:
       type: record
@@ -69,6 +69,7 @@ gncdata:
         cellidn:
           block: gncdata
           type: integer
+          shape: (ncelldim)
           reader: urword
           longname: GNC cellid n
           description: is the cellid of the cell, $n$, in which the ghost node is located. For a structured
@@ -82,6 +83,7 @@ gncdata:
         cellidm:
           block: gncdata
           type: integer
+          shape: (ncelldim)
           reader: urword
           longname: GNC cellid n
           description: is the cellid of the connecting cell, $m$, to which flow occurs from the ghost

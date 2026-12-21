@@ -3,6 +3,7 @@ schema_version: 2.0.0.dev2
 name: chf-disv1d
 parent: chf-nam
 ftype: DISV1D6
+developmode: true
 dims:
   nodes:
     value: nodes

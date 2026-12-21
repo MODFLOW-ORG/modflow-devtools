@@ -304,8 +304,12 @@ blocks:
             rwid:
               type: double
               longname: reach width
-              description: real value that defines the reach width. RWID must be greater than zero.
+              description: real or character value that defines the reach width. RWID must be greater
+                than zero. If the Options block includes a TIMESERIESFILE entry (see the 'Time-Variable
+                Input' section), values can be obtained from a time series by entering the time-series
+                name in place of a numeric value.
               tagged: false
+              time_series: true
             rgrd:
               type: double
               longname: stream gradient
@@ -576,8 +580,8 @@ blocks:
             sfrsetting:
               type: union
               description: 'line of information that is parsed into a keyword and values.  Keyword values
-                that can be used to start the SFRSETTING string include: STATUS, BEDK, MANNING, STAGE,
-                INFLOW, RAINFALL, EVAPORATION, RUNOFF, DIVERSION, UPSTREAM_FRACTION, and AUXILIARY.'
+                that can be used to start the SFRSETTING string include: STATUS, BEDK, MANNING, WIDTH,
+                STAGE, INFLOW, RAINFALL, EVAPORATION, RUNOFF, DIVERSION, UPSTREAM_FRACTION, and AUXILIARY.'
               arms:
                 status:
                   type: string
@@ -610,6 +614,20 @@ blocks:
                     for the reach. MANNING must be greater than zero.  If the Options block includes a
                     TIMESERIESFILE entry (see the 'Time-Variable Input' section), values can be obtained
                     from a time series by entering the time-series name in place of a numeric value.
+                  time_series: true
+                width:
+                  type: double
+                  longname: reach width
+                  description: real or character value that defines the reach width. WIDTH must be greater
+                    than zero. The stations of the reach cross section are scaled by the ratio of the
+                    new to the previous width. A CROSS_SECTION table specified for the reach in the same
+                    or a later stress period is scaled by the new width. With the STORAGE option, the
+                    water held in the reach is kept through the change, so the stage changes instead.
+                    Use the STORAGE option with SFT or SFE if the width changes during a simulation, so
+                    that solute mass and energy are conserved through the change. If the Options block
+                    includes a TIMESERIESFILE entry (see the 'Time-Variable Input' section), values can
+                    be obtained from a time series by entering the time-series name in place of a numeric
+                    value.
                   time_series: true
                 stage:
                   type: double
@@ -847,10 +865,6 @@ memory:
     set_in: ad
     source: upstream_fraction
     type: double
-  period_auxiliary:
-    set_in: rp
-    source: auxiliary
-    type: logical
   length:
     type: array
     set_in: ar

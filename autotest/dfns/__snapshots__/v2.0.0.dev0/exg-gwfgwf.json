@@ -26,6 +26,9 @@
       "param": "continuous"
     }
   },
+  "subcomponents": [
+    "gwf-gnc"
+  ],
   "options": {
     "auxiliary": {
       "block": "options",

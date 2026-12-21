@@ -3,6 +3,7 @@ schema_version: 2.0.0.dev3
 name: chf-evp
 parent: chf-nam
 ftype: EVP6
+developmode: true
 multi: true
 subtype: stress
 dims:

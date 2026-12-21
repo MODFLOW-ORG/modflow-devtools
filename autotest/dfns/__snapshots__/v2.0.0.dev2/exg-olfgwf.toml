@@ -3,6 +3,7 @@ schema_version = "2.0.0.dev2"
 name = "exg-olfgwf"
 parent = "sim-nam"
 ftype = "OLF6-GWF6"
+developmode = true
 multi = true
 subtype = "exchange"
 

@@ -1536,6 +1536,9 @@ class ComponentBase(BaseModel):
     # base's (`gwf-rcha` is `RCH6`): mf6 picks the variant from the file's own
     # READASARRAYS/READARRAYGRID option. See `Dfns.ftype_family`.
     ftype: str | None = None
+    # Not released yet, only allowed in develop mode builds. A model's packages
+    # and exchanges must have it if the model does.
+    developmode: bool = False
     dims: dict[str, InputDim] | None = None
     runtime_dims: dict[str, RuntimeDim] | None = None
     blocks: dict[str, Block] | None = None
@@ -2252,6 +2255,27 @@ def _validate_observations(component: "ComponentBase") -> None:
             raise ValueError(f"{where}: each form must fill id and at most id2")
 
 
+def _validate_developmode(model: "Model", spec: "Dfns") -> None:
+    """
+    If a model is `developmode`, so must be the packages only such models can
+    have, and the exchanges it takes part in (its ftype is in theirs).
+    """
+    if not model.developmode:
+        return
+    models = [c for c in spec.components.values() if isinstance(c, Model)]
+    for name, c in spec.components.items():
+        if not isinstance(c, Package) or c.developmode:
+            continue
+        if c.subtype == "exchange":
+            covered = model.ftype in (c.ftype or "").split("-")
+        else:
+            covered = admits(c.parent, model) and all(
+                m.developmode for m in models if admits(c.parent, m)
+            )
+        if covered:
+            raise ValueError(f"{name}: must be developmode, because {model.name} is")
+
+
 def _iter_subfields(field: "InputField"):
     """Yield ``field`` and every field nested in it."""
     yield field
@@ -2596,6 +2620,9 @@ class Dfns(BaseModel):
             _validate_memory_source(component, name)
         for name, component in self.components.items():
             _validate_memory_futility(component, name)
+        for component in self.components.values():
+            if isinstance(component, Model):
+                _validate_developmode(component, self)
         return self
 
     @classmethod

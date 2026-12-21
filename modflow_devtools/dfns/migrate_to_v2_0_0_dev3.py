@@ -50,6 +50,12 @@ _DTYPE_MAP: dict[str, Literal["integer", "double", "string", "logical"]] = {
 # because they live only in IDM found-struct fields, not in package memory.
 _LOGICAL_KEYWORD_EXCEPTIONS = frozenset({"icubicsfac", "icompress", "imbalancecorrect"})
 
+# mf6internal names of input strings MF6 reads once and converts to an integer
+# code, by component. The code's variable is in _EXTRA_MEMORY.
+_INPUT_ONLY: dict[str, frozenset[str]] = {
+    "sln-ims": frozenset({"linear_accel", "reorder_method"}),
+}
+
 # Block types whose fields are loaded into simulation memory at AR time and
 # whose names conventionally match the Fortran memory variable name.
 _GRIDDATA_LIKE = frozenset({"griddata", "packagedata", "dimensions"})
@@ -1094,6 +1100,13 @@ _EXTRA_MEMORY: dict[str, dict[str, "v2.MemoryScalar | v2.MemoryArray"]] = {
             source="relaxation_factor",
             description="ILU(T) relaxation factor.",
         ),
+        "level": _mem_var(
+            "integer",
+            [],
+            set_in="ar",
+            source="preconditioner_levels",
+            description="Level of fill for ILU decomposition.",
+        ),
         "droptol": _mem_var(
             "double",
             [],
@@ -1107,6 +1120,13 @@ _EXTRA_MEMORY: dict[str, dict[str, "v2.MemoryScalar | v2.MemoryArray"]] = {
             set_in="ar",
             source="number_orthogonalizations",
             description="Interval for explicit residual recalculation.",
+        ),
+        "ilinmeth": _mem_var(
+            "integer",
+            [],
+            set_in="ar",
+            source="linear_acceleration",
+            description="Linear solver option (integer code derived from LINEAR_ACCELERATION).",
         ),
         "iscl": _mem_var(
             "integer",
@@ -1365,6 +1385,11 @@ def to_v2_0_0_dev3(
                 dtype = "integer"
 
         block = field.get("block") or "options"
+        # A period keyword only selects a setting, it has no variable.
+        if base_type == "keyword" and block == "period":
+            continue
+        if internal in _INPUT_ONLY.get(name, ()):
+            continue
         time_series = try_parse_bool(field.get("time_series"), False)
         shape = _parse_shape(field.get("shape") or "")
         set_in = _infer_hook(block, time_series)

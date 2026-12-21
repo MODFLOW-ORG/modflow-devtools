@@ -3,6 +3,7 @@ schema_version: 2.0.0.dev2
 name: chf-dfw
 parent: chf-nam
 ftype: DFW6
+developmode: true
 blocks:
   options:
     fields:

@@ -117,6 +117,13 @@ longname = "activate non-vertical well connections"
 description = "keyword that activates support for non-vertical (slanted) multi-aquifer well connections.  When this option is specified, an ANGLEDATA block can be used to assign a tilt angle (deviation from vertical) to individual multi-aquifer well connections.  The saturated conductance for a connection listed in the ANGLEDATA block is scaled by the in-cell screen length, which is calculated from the screen top, screen bottom, and tilt angle (or specified directly), instead of the vertical screen thickness.  By default, all multi-aquifer well connections are assumed to be vertical.  The tilt angle and connection length scale the conductance for a single connection only and do not route flow through intervening cells; a well that passes through more than one cell (a slanted well or a horizontal lateral) must have a separate connection to each cell that it penetrates.  For a connection that uses the SPECIFIED conductance equation, the saturated conductance is used unchanged (the length correction is not applied because the conductance is provided by the user), but the screen top and bottom are honored so that the connection saturation is calculated over the correct interval rather than over the full cell."
 optional = true
 
+[blocks.options.fields.partial_penetration]
+type = "keyword"
+longname = "correct THIEM conductance for partial penetration"
+description = "keyword that keeps the screen top and bottom of connections that use the THIEM conductance equation and adds the steady partial penetration loss of Yildiz and Cinar (1997) for a connection whose screen covers only part of the connected cell.  A partly screened connection must be in a confined (ICELLTYPE = 0) cell, must be vertical, and must not continue into a vertically adjacent cell connected to the same well.  The SPECIFIED, SKIN, and CUMULATIVE conductance equations cannot be used for a partly screened connection.  Connections that use the MEAN conductance equation are not affected."
+optional = true
+developmode = true
+
 [blocks.options.fields.flowing_wells]
 type = "keyword"
 longname = "activate flowing wells"
@@ -246,7 +253,7 @@ time_series = true
 [blocks.packagedata.fields.packagedata.item.fields.condeqn]
 type = "string"
 longname = "conductance equation"
-description = "character string that defines the conductance equation that is used to calculate the saturated conductance for the multi-aquifer well. Possible multi-aquifer well CONDEQN strings include: SPECIFIED--character keyword to indicate the multi-aquifer well saturated conductance will be specified.  THIEM--character keyword to indicate the multi-aquifer well saturated conductance will be calculated using the Thiem equation, which considers the cell top and bottom, aquifer hydraulic conductivity, and effective cell and well radius.  SKIN--character keyword to indicate that the multi-aquifer well saturated conductance will be calculated using the cell top and bottom, aquifer and screen hydraulic conductivity, and well and skin radius.  CUMULATIVE--character keyword to indicate that the multi-aquifer well saturated conductance will be calculated using a combination of the Thiem and SKIN equations.  MEAN--character keyword to indicate the multi-aquifer well saturated conductance will be calculated using the aquifer and screen top and bottom, aquifer and screen hydraulic conductivity, and well and skin radius. The CUMULATIVE conductance equation is identical to the SKIN LOSSTYPE in the Multi-Node Well (MNW2) package for MODFLOW-2005. The program will terminate with an error condition if CONDEQN is SKIN or CUMULATIVE and the calculated saturated conductance is less than zero; if an error condition occurs, it is suggested that the THIEM or MEAN conductance equations be used for these multi-aquifer wells."
+description = "character string that defines the conductance equation that is used to calculate the saturated conductance for the multi-aquifer well. Possible multi-aquifer well CONDEQN strings include: SPECIFIED--character keyword to indicate the multi-aquifer well saturated conductance will be specified.  THIEM--character keyword to indicate the multi-aquifer well saturated conductance will be calculated using the Thiem equation, which considers the cell top and bottom, aquifer hydraulic conductivity, and effective cell and well radius.  SKIN--character keyword to indicate that the multi-aquifer well saturated conductance will be calculated using the cell top and bottom, aquifer and screen hydraulic conductivity, and well and skin radius.  CUMULATIVE--character keyword to indicate that the multi-aquifer well saturated conductance will be calculated using a combination of the Thiem and SKIN equations.  MEAN--character keyword to indicate the multi-aquifer well saturated conductance will be calculated using the aquifer and screen top and bottom, aquifer and screen hydraulic conductivity, and well and skin radius. The CUMULATIVE conductance equation is the same as the SKIN LOSSTYPE in the Multi-Node Well (MNW2) package for MODFLOW-2005 only for a screen that fills the cell. CUMULATIVE uses the cell thickness, while MNW2 uses the screen length and can add a partial penetration correction. The program will terminate with an error condition if CONDEQN is SKIN or CUMULATIVE and the calculated saturated conductance is less than zero; if an error condition occurs, it is suggested that the THIEM or MEAN conductance equations be used for these multi-aquifer wells."
 tagged = false
 
 [blocks.packagedata.fields.packagedata.item.fields.ngwfnodes]
@@ -373,7 +380,7 @@ tagged = false
 [blocks.angledata.fields.angledata.item.fields.conn_length]
 type = "double"
 longname = "in-cell screen length"
-description = "optional value that defines the length of the multi-aquifer well screen within the connected GWF cell.  If CONN_LENGTH is specified (and greater than zero), it is used directly as the in-cell screen length; otherwise, the in-cell screen length is calculated from the screen top, screen bottom, well radius, and ANGLE.  CONN_LENGTH must be specified for horizontal connections (ANGLE equal to 90.0 degrees) because the in-cell screen length cannot be derived from the screen elevations for a horizontal connection.  A warning is issued if the horizontal distance spanned by the connection is greater than the maximum horizontal extent of the connected cell.  The MEAN conductance equation is recommended for horizontal connections.  For a horizontal connection using the MEAN conductance equation, SCRN_TOP and SCRN_BOT do not affect the magnitude of the saturated conductance but do determine the elevation range over which the connection saturates and dewaters; SCRN_TOP and SCRN_BOT should be set to the top and bottom of the horizontal borehole so that the vertical screen extent (SCRN_TOP $-$ SCRN_BOT) equals the well diameter (2 times RADIUS).  The program snaps SCRN_TOP to SCRN_BOT plus the well diameter when the specified extent is essentially equal to the well diameter, and otherwise issues a warning."
+description = "optional value that defines the length of the multi-aquifer well screen within the connected GWF cell.  If CONN_LENGTH is specified (and greater than zero), it is used directly as the in-cell screen length; otherwise, the in-cell screen length is calculated from the screen top, screen bottom, well radius, and ANGLE.  A negative CONN_LENGTH is treated as not specified, and a warning is issued.  CONN_LENGTH must be specified for horizontal connections (ANGLE equal to 90.0 degrees) because the in-cell screen length cannot be derived from the screen elevations for a horizontal connection.  A warning is issued if the horizontal distance spanned by the connection is greater than the maximum horizontal extent of the connected cell.  The MEAN conductance equation is recommended for horizontal connections.  For a horizontal connection using the MEAN conductance equation, SCRN_TOP and SCRN_BOT do not affect the magnitude of the saturated conductance but do determine the elevation range over which the connection saturates and dewaters; SCRN_TOP and SCRN_BOT should be set to the top and bottom of the horizontal borehole so that the vertical screen extent (SCRN_TOP $-$ SCRN_BOT) equals the well diameter (2 times RADIUS).  The program snaps SCRN_TOP to SCRN_BOT plus the well diameter when the specified extent is essentially equal to the well diameter, and otherwise issues a warning."
 optional = true
 tagged = false
 
@@ -394,12 +401,47 @@ fk = "packagedata.ifno"
 
 [blocks.period.fields.stress_period_data.item.fields.mawsetting]
 type = "union"
-description = "line of information that is parsed into a keyword and values.  Keyword values that can be used to start the MAWSETTING string include: STATUS, FLOWING_WELL, RATE, WELL_HEAD, HEAD_LIMIT, SHUT_OFF, RATE_SCALING, and AUXILIARY."
+description = "line of information that is parsed into a keyword and values.  Keyword values that can be used to start the MAWSETTING string include: STATUS, CONNECTION_STATUS, BOTTOM, FLOWING_WELL, RATE, WELL_HEAD, HEAD_LIMIT, SHUT_OFF, RATE_SCALING, and AUXILIARY."
 
 [blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.status]
 type = "string"
 longname = "well status"
 description = "keyword option to define well status.  STATUS can be ACTIVE, INACTIVE, or CONSTANT. By default, STATUS is ACTIVE."
+
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord]
+type = "record"
+developmode = true
+
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.connection_status]
+type = "keyword"
+longname = "connection status keyword"
+description = "keyword to indicate that the status of an individual multi-aquifer well connection is being changed.  If CONNECTION_STATUS is specified, both ICON and CONNSTATUS must be specified."
+developmode = true
+
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.icon]
+type = "integer"
+longname = "connection number"
+description = "integer value that defines the connection number of multi-aquifer well IFNO for which CONNSTATUS is being specified.  ICON must be greater than zero and less than or equal to NGWFNODES for multi-aquifer well IFNO."
+developmode = true
+tagged = false
+index = true
+
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.icon.fk]
+path = "connectiondata.icon"
+scope = "ifno"
+
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.connstatus]
+type = "string"
+longname = "connection status"
+description = "keyword option to define the status of an individual multi-aquifer well connection.  CONNSTATUS can be ACTIVE or INACTIVE.  By default, every multi-aquifer well connection is ACTIVE.  An INACTIVE connection does not exchange water or heat with the connected GWF cell.  A connection is simulated only if both the multi-aquifer well and the connection are active.  At least one connection of a multi-aquifer well must be ACTIVE; to deactivate every connection of a well, set the well STATUS to INACTIVE."
+developmode = true
+tagged = false
+
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.bottom]
+type = "double"
+longname = "well bottom"
+description = "real value that defines the bottom elevation of the multi-aquifer well, which is the elevation at which the well is empty.  BOTTOM must be less than or equal to the simulated head in the well and to the screen bottom of every active connection for the multi-aquifer well."
+developmode = true
 
 [blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.flowing_wellrecord]
 type = "record"

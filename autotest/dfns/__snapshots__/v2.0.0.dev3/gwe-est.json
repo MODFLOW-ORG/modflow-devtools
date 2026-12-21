@@ -50,6 +50,12 @@
           "description": "latent heat of vaporization is the amount of energy that is required to convert a given quantity of liquid into a gas and is associated with evaporative cooling.  While the EST package does not simulate evaporation, multiple other packages in a GWE simulation may.  To avoid having to specify the latent heat of vaporization in multiple packages, it is specified in a single location and accessed wherever it is needed.  For example, evaporation may occur from the surface of streams or lakes and the energy consumed by the change in phase would be needed in both the SFE and LKE packages.  This value is set to 2,453,500 J/kg if no overriding value is specified.  A user-specified value should be provided for models that use units other than joules and kilograms or if it is necessary to use a value other than the default.",
           "optional": true,
           "default": 2453500.0
+        },
+        "export_array_netcdf": {
+          "type": "keyword",
+          "longname": "export array variables to netcdf output files.",
+          "description": "keyword that specifies input gridded arrays should be written to the model output NetCDF file with attributes that support using the generated file as a MODFLOW 6 simulation input.  This option only has an effect when an output model NetCDF file is configured and the simulation is run in VALIDATE mode, otherwise it is ignored.",
+          "optional": true
         }
       }
     },
@@ -140,6 +146,11 @@
       "set_in": "ar",
       "source": "latent_heat_vaporization",
       "type": "double"
+    },
+    "export_nc": {
+      "set_in": "ar",
+      "source": "export_array_netcdf",
+      "type": "logical"
     },
     "cps": {
       "type": "array",

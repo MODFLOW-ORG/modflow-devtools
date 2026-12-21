@@ -53,18 +53,19 @@ blocks:
       type: integer
   gncdata:
     gncdata:
-      shape: (maxbound)
+      shape: (numgnc)
       block: gncdata
       reader: urword
       type: list
       children:
         gncdata:
-          shape: (maxbound)
+          shape: (numgnc)
           block: gncdata
           reader: urword
           type: record
           children:
             cellidn:
+              shape: (ncelldim)
               block: gncdata
               description: is the cellid of the cell, $n$, in which the ghost node is located. For a structured
                 grid that uses the DIS input file, CELLIDN is the layer, row, and column numbers of the
@@ -76,6 +77,7 @@ blocks:
               numeric_index: true
               type: integer
             cellidm:
+              shape: (ncelldim)
               block: gncdata
               description: is the cellid of the connecting cell, $m$, to which flow occurs from the ghost
                 node. For a structured grid that uses the DIS input file, CELLIDM is the layer, row, and

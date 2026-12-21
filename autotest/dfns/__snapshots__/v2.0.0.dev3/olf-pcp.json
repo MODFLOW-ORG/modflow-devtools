@@ -4,6 +4,7 @@
   "name": "olf-pcp",
   "parent": "olf-nam",
   "ftype": "PCP6",
+  "developmode": true,
   "multi": true,
   "subtype": "stress",
   "dims": {

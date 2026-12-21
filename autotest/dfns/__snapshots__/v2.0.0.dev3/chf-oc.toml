@@ -3,6 +3,7 @@ schema_version = "2.0.0.dev3"
 name = "chf-oc"
 parent = "chf-nam"
 ftype = "OC6"
+developmode = true
 
 [blocks.options.fields.budget_filerecord]
 type = "record"

@@ -312,11 +312,6 @@ set_in = "rp"
 source = "uzfno"
 type = "integer"
 
-[memory.period_auxiliary]
-set_in = "rp"
-source = "auxiliary"
-type = "logical"
-
 [memory.ncv]
 readonly = true
 set_in = "ar"

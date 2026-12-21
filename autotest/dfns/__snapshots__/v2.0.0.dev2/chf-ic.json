@@ -4,6 +4,7 @@
   "name": "chf-ic",
   "parent": "chf-nam",
   "ftype": "IC6",
+  "developmode": true,
   "blocks": {
     "options": {
       "fields": {

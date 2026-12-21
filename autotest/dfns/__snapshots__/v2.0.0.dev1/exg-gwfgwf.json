@@ -4,6 +4,9 @@
   "advanced": false,
   "multi": true,
   "ftype": "GWFGWF",
+  "subcomponents": [
+    "gwf-gnc"
+  ],
   "blocks": {
     "options": {
       "auxiliary": {

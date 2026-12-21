@@ -3,6 +3,7 @@ schema_version = "2.0.0.dev2"
 name = "olf-cdb"
 parent = "olf-nam"
 ftype = "CDB6"
+developmode = true
 multi = true
 subtype = "stress"
 

@@ -176,10 +176,6 @@
       "source": "dev_oldstorageformulation",
       "type": "integer"
     },
-    "steady_state": {
-      "set_in": "rp",
-      "type": "logical"
-    },
     "iconvert": {
       "type": "array",
       "set_in": "ar",

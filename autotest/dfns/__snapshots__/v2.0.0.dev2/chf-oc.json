@@ -4,6 +4,7 @@
   "name": "chf-oc",
   "parent": "chf-nam",
   "ftype": "OC6",
+  "developmode": true,
   "blocks": {
     "options": {
       "fields": {

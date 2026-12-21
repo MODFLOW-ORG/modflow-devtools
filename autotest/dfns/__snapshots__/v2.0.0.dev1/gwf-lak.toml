@@ -406,7 +406,7 @@ type = "double"
 
 [blocks.packagedata.packagedata.children.packagedata.children.nlakeconn]
 block = "packagedata"
-description = "integer value that defines the number of GWF cells connected to this (IFNO) lake. There can only be one vertical lake connection to each GWF cell. NLAKECONN must be greater than zero."
+description = "integer value that defines the number of GWF cells connected to this (IFNO) lake. There can only be one vertical lake connection to each GWF cell. NLAKECONN must be greater than or equal to zero. A lake with no connections must have a lake table."
 reader = "urword"
 longname = "number of lake connections"
 type = "integer"
@@ -433,12 +433,14 @@ type = "string"
 shape = "(sum(nlakeconn))"
 block = "connectiondata"
 reader = "urword"
+optional = true
 type = "list"
 
 [blocks.connectiondata.connectiondata.children.connectiondata]
 shape = "(sum(nlakeconn))"
 block = "connectiondata"
 reader = "urword"
+optional = true
 type = "record"
 
 [blocks.connectiondata.connectiondata.children.connectiondata.children.ifno]

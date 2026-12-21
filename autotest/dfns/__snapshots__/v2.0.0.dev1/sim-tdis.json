@@ -4,6 +4,9 @@
   "advanced": false,
   "multi": false,
   "ftype": "TDIS",
+  "subcomponents": [
+    "utl-ats"
+  ],
   "blocks": {
     "options": {
       "time_units": {

@@ -54,11 +54,6 @@
               "component": "utl-obs"
             }
           }
-        },
-        "mover": {
-          "type": "keyword",
-          "description": "keyword to indicate that this instance of the api boundary Package can be used with the Water Mover (MVR) Package.  When the MOVER option is specified, additional memory is allocated within the package to store the available, provided, and received water.",
-          "optional": true
         }
       }
     },
@@ -73,10 +68,6 @@
     }
   },
   "keys": {
-    "bound": "<=maxbound",
-    "mover_provider": {
-      "bound": "maxbound",
-      "when": "mover"
-    }
+    "bound": "<=maxbound"
   }
 }

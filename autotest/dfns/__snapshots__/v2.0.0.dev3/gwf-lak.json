@@ -298,7 +298,7 @@
               "nlakeconn": {
                 "type": "integer",
                 "longname": "number of lake connections",
-                "description": "integer value that defines the number of GWF cells connected to this (IFNO) lake. There can only be one vertical lake connection to each GWF cell. NLAKECONN must be greater than zero.",
+                "description": "integer value that defines the number of GWF cells connected to this (IFNO) lake. There can only be one vertical lake connection to each GWF cell. NLAKECONN must be greater than or equal to zero. A lake with no connections must have a lake table.",
                 "tagged": false
               },
               "aux": {
@@ -333,6 +333,7 @@
       "fields": {
         "connectiondata": {
           "type": "list",
+          "optional": true,
           "item": {
             "name": "connectiondata",
             "type": "record",
@@ -943,11 +944,6 @@
     "ifno": {
       "set_in": "rp",
       "type": "integer"
-    },
-    "period_auxiliary": {
-      "set_in": "rp",
-      "source": "auxiliary",
-      "type": "logical"
     },
     "nlakes": {
       "set_in": "ar",

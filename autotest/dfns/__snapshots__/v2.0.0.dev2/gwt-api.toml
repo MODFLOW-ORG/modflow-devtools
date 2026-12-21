@@ -48,11 +48,6 @@ tagged = false
 direction = "in"
 component = "utl-obs"
 
-[blocks.options.fields.mover]
-type = "keyword"
-description = "keyword to indicate that this instance of the api boundary Package can be used with the Water Mover (MVR) Package.  When the MOVER option is specified, additional memory is allocated within the package to store the available, provided, and received water."
-optional = true
-
 [blocks.dimensions.fields.maxbound]
 type = "integer"
 longname = "maximum number of user-defined api boundaries"
@@ -60,7 +55,3 @@ description = "integer value specifying the maximum number of api boundary cells
 
 [keys]
 bound = "<=maxbound"
-
-[keys.mover_provider]
-bound = "maxbound"
-when = "mover"

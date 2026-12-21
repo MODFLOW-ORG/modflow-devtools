@@ -21,6 +21,8 @@ fkeys:
     val: observations
     abbr: obs
     param: continuous
+subcomponents:
+  - gwf-gnc
 options:
   auxiliary:
     block: options
