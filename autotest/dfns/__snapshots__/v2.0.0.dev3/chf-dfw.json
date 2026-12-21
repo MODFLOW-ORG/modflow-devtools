@@ -4,6 +4,7 @@
   "name": "chf-dfw",
   "parent": "chf-nam",
   "ftype": "DFW6",
+  "developmode": true,
   "runtime_dims": {
     "nodes": {
       "set_in": "ar"

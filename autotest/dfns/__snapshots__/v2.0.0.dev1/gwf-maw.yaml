@@ -189,6 +189,21 @@ blocks:
       mf6internal: inonvert
       longname: activate non-vertical well connections
       type: keyword
+    partial_penetration:
+      block: options
+      description: keyword that keeps the screen top and bottom of connections that use the THIEM conductance
+        equation and adds the steady partial penetration loss of Yildiz and Cinar (1997) for a connection
+        whose screen covers only part of the connected cell.  A partly screened connection must be in
+        a confined (ICELLTYPE = 0) cell, must be vertical, and must not continue into a vertically adjacent
+        cell connected to the same well.  The SPECIFIED, SKIN, and CUMULATIVE conductance equations cannot
+        be used for a partly screened connection.  Connections that use the MEAN conductance equation
+        are not affected.
+      reader: urword
+      optional: true
+      mf6internal: ipartpen
+      developmode: true
+      longname: correct THIEM conductance for partial penetration
+      type: keyword
     flowing_wells:
       block: options
       description: keyword that activates the flowing wells option for the multi-aquifer well package.
@@ -408,11 +423,13 @@ blocks:
                 conductance will be calculated using a combination of the Thiem and SKIN equations.  MEAN--character
                 keyword to indicate the multi-aquifer well saturated conductance will be calculated using
                 the aquifer and screen top and bottom, aquifer and screen hydraulic conductivity, and
-                well and skin radius. The CUMULATIVE conductance equation is identical to the SKIN LOSSTYPE
-                in the Multi-Node Well (MNW2) package for MODFLOW-2005. The program will terminate with
-                an error condition if CONDEQN is SKIN or CUMULATIVE and the calculated saturated conductance
-                is less than zero; if an error condition occurs, it is suggested that the THIEM or MEAN
-                conductance equations be used for these multi-aquifer wells.'
+                well and skin radius. The CUMULATIVE conductance equation is the same as the SKIN LOSSTYPE
+                in the Multi-Node Well (MNW2) package for MODFLOW-2005 only for a screen that fills the
+                cell. CUMULATIVE uses the cell thickness, while MNW2 uses the screen length and can add
+                a partial penetration correction. The program will terminate with an error condition if
+                CONDEQN is SKIN or CUMULATIVE and the calculated saturated conductance is less than zero;
+                if an error condition occurs, it is suggested that the THIEM or MEAN conductance equations
+                be used for these multi-aquifer wells.'
               reader: urword
               longname: conductance equation
               type: string
@@ -593,8 +610,9 @@ blocks:
               description: optional value that defines the length of the multi-aquifer well screen within
                 the connected GWF cell.  If CONN_LENGTH is specified (and greater than zero), it is used
                 directly as the in-cell screen length; otherwise, the in-cell screen length is calculated
-                from the screen top, screen bottom, well radius, and ANGLE.  CONN_LENGTH must be specified
-                for horizontal connections (ANGLE equal to 90.0 degrees) because the in-cell screen length
+                from the screen top, screen bottom, well radius, and ANGLE.  A negative CONN_LENGTH is
+                treated as not specified, and a warning is issued.  CONN_LENGTH must be specified for
+                horizontal connections (ANGLE equal to 90.0 degrees) because the in-cell screen length
                 cannot be derived from the screen elevations for a horizontal connection.  A warning is
                 issued if the horizontal distance spanned by the connection is greater than the maximum
                 horizontal extent of the connected cell.  The MEAN conductance equation is recommended
@@ -624,11 +642,22 @@ blocks:
       shape: (nper)
       block: period
       description: 'line of information that is parsed into a keyword and values.  Keyword values that
-        can be used to start the MAWSETTING string include: STATUS, FLOWING_WELL, RATE, WELL_HEAD, HEAD_LIMIT,
-        SHUT_OFF, RATE_SCALING, and AUXILIARY.'
+        can be used to start the MAWSETTING string include: STATUS, CONNECTION_STATUS, BOTTOM, FLOWING_WELL,
+        RATE, WELL_HEAD, HEAD_LIMIT, SHUT_OFF, RATE_SCALING, and AUXILIARY.'
       reader: urword
       type: union
       children:
+        bottom:
+          block: period
+          description: real value that defines the bottom elevation of the multi-aquifer well, which is
+            the elevation at which the well is empty.  BOTTOM must be less than or equal to the simulated
+            head in the well and to the screen bottom of every active connection for the multi-aquifer
+            well.
+          mf6internal: period_bottom
+          reader: urword
+          developmode: true
+          longname: well bottom
+          type: double
         status:
           block: period
           description: keyword option to define well status.  STATUS can be ACTIVE, INACTIVE, or CONSTANT.
@@ -636,6 +665,44 @@ blocks:
           reader: urword
           longname: well status
           type: string
+        connection_statusrecord:
+          block: period
+          mf6internal: connstatusrec
+          reader: urword
+          developmode: true
+          type: record
+          children:
+            connection_status:
+              block: period
+              description: keyword to indicate that the status of an individual multi-aquifer well connection
+                is being changed.  If CONNECTION_STATUS is specified, both ICON and CONNSTATUS must be
+                specified.
+              mf6internal: conn_status
+              reader: urword
+              developmode: true
+              longname: connection status keyword
+              type: keyword
+            icon:
+              block: connectiondata
+              description: integer value that defines the GWF connection number for this multi-aquifer
+                well connection entry. ICONN must be greater than zero and less than or equal to NGWFNODES
+                for multi-aquifer well IFNO.
+              reader: urword
+              longname: connection number
+              numeric_index: true
+              type: integer
+            connstatus:
+              block: period
+              description: keyword option to define the status of an individual multi-aquifer well connection.  CONNSTATUS
+                can be ACTIVE or INACTIVE.  By default, every multi-aquifer well connection is ACTIVE.  An
+                INACTIVE connection does not exchange water or heat with the connected GWF cell.  A connection
+                is simulated only if both the multi-aquifer well and the connection are active.  At least
+                one connection of a multi-aquifer well must be ACTIVE; to deactivate every connection
+                of a well, set the well STATUS to INACTIVE.
+              reader: urword
+              developmode: true
+              longname: connection status
+              type: string
         flowing_wellrecord:
           block: period
           mf6internal: flwwellrecord

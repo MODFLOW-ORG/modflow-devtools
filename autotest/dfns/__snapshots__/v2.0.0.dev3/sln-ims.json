@@ -277,7 +277,7 @@
             "rclose_option": {
               "type": "string",
               "longname": "flow residual tolerance",
-              "description": "an optional keyword that defines the specific flow residual criterion used.  STRICT--an optional keyword that is used to specify that INNER_RCLOSE represents a infinity-Norm (absolute convergence criteria) and that the dependent-variable (for example, head) and flow convergence criteria must be met on the first inner iteration (this criteria is equivalent to the criteria used by the MODFLOW-2005 PCG package~citep{hill1990preconditioned}). L2NORM_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a L-2 Norm closure criteria instead of a infinity-Norm (absolute convergence criteria). When L2NORM_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is 0.1 times the number of active cells when meters and seconds are the defined mf length and time.  RELATIVE_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a relative L-2 Norm reduction closure criteria instead of a infinity-Norm (absolute convergence criteria). When RELATIVE_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is $1.0 times 10^{-4}$ and convergence is achieved for a given inner (linear) iteration when $Delta h le$ INNER_DVCLOSE and the current L-2 Norm is $le$ the product of the RELATIVE_RCLOSE and the initial L-2 Norm for the current inner (linear) iteration. If RCLOSE_OPTION is not specified, an absolute residual (infinity-norm) criterion is used.",
+              "description": "an optional keyword that defines the specific flow residual criterion used.  STRICT--an optional keyword that is used to specify that INNER_RCLOSE represents a infinity-Norm (absolute convergence criteria) and that the dependent-variable (for example, head) and flow convergence criteria must be met on the first inner iteration (this criteria is equivalent to the criteria used by the MODFLOW-2005 PCG package~citep{hill1990preconditioned}). L2NORM_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a L-2 Norm closure criteria instead of a infinity-Norm (absolute convergence criteria). When L2NORM_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is 0.1 times the number of active cells when meters and seconds are the defined mf length and time.  RELATIVE_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a relative L-2 Norm reduction closure criteria instead of a infinity-Norm (absolute convergence criteria). When RELATIVE_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is $1.0 times 10^{-4}$ and convergence is achieved for a given inner (linear) iteration when $Delta h le$ INNER_DVCLOSE and the current L-2 Norm is $le$ the product of the RELATIVE_RCLOSE and the initial L-2 Norm for the current inner (linear) iteration. L2NORM_RELATIVE_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a L-2 Norm closure criteria and that both the INNER_DVCLOSE and INNER_RCLOSE criteria must be met for convergence. The inner (linear) iterations for an outer (nonlinear) iteration also end when the L-2 Norm is less than $1.0 times 10^{-4}$ times the initial L-2 Norm. If RCLOSE_OPTION is not specified, an absolute residual (infinity-norm) criterion is used.",
               "optional": true,
               "tagged": false
             }
@@ -329,16 +329,15 @@
     }
   },
   "memory": {
-    "mxiter": {
+    "atsfrac": {
       "set_in": "ar",
-      "source": "outer_maximum",
-      "description": "Maximum outer (nonlinear) iterations.",
-      "type": "integer"
+      "source": "ats_outer_maximum_fraction",
+      "type": "double"
     },
-    "dvclose": {
+    "gamma": {
       "set_in": "ar",
-      "source": "outer_dvclose",
-      "description": "Outer dependent-variable change closure criterion.",
+      "source": "under_relaxation_gamma",
+      "description": "Under-relaxation memory factor (Cooley or delta-bar-delta).",
       "type": "double"
     },
     "theta": {
@@ -351,12 +350,6 @@
       "set_in": "ar",
       "source": "under_relaxation_kappa",
       "description": "Under-relaxation increment for the learning rate (delta-bar-delta).",
-      "type": "double"
-    },
-    "gamma": {
-      "set_in": "ar",
-      "source": "under_relaxation_gamma",
-      "description": "Under-relaxation memory factor (Cooley or delta-bar-delta).",
       "type": "double"
     },
     "amomentum": {
@@ -389,6 +382,48 @@
       "description": "Residual limit below which backtracking is not performed.",
       "type": "double"
     },
+    "linear_accel": {
+      "source": "linear_acceleration",
+      "type": "string"
+    },
+    "relax": {
+      "set_in": "ar",
+      "source": "relaxation_factor",
+      "description": "ILU(T) relaxation factor.",
+      "type": "double"
+    },
+    "level": {
+      "source": "preconditioner_levels",
+      "type": "integer"
+    },
+    "droptol": {
+      "set_in": "ar",
+      "source": "preconditioner_drop_tolerance",
+      "description": "ILUT drop tolerance.",
+      "type": "double"
+    },
+    "north": {
+      "set_in": "ar",
+      "source": "number_orthogonalizations",
+      "description": "Interval for explicit residual recalculation.",
+      "type": "integer"
+    },
+    "reorder_method": {
+      "source": "reordering_method",
+      "type": "string"
+    },
+    "mxiter": {
+      "set_in": "ar",
+      "source": "outer_maximum",
+      "description": "Maximum outer (nonlinear) iterations.",
+      "type": "integer"
+    },
+    "dvclose": {
+      "set_in": "ar",
+      "source": "outer_dvclose",
+      "description": "Outer dependent-variable change closure criterion.",
+      "type": "double"
+    },
     "icnvg": {
       "readonly": true,
       "set_in": "ar",
@@ -412,24 +447,6 @@
       "source": "inner_rclose",
       "description": "Flow residual closure criterion for the linear solver.",
       "type": "double"
-    },
-    "relax": {
-      "set_in": "ar",
-      "source": "relaxation_factor",
-      "description": "ILU(T) relaxation factor.",
-      "type": "double"
-    },
-    "droptol": {
-      "set_in": "ar",
-      "source": "preconditioner_drop_tolerance",
-      "description": "ILUT drop tolerance.",
-      "type": "double"
-    },
-    "north": {
-      "set_in": "ar",
-      "source": "number_orthogonalizations",
-      "description": "Interval for explicit residual recalculation.",
-      "type": "integer"
     },
     "iscl": {
       "set_in": "ar",

@@ -2,6 +2,9 @@ name = "sim-tdis"
 advanced = false
 multi = false
 schema_version = "2.0.0.dev0"
+subcomponents = [
+    "utl-ats",
+]
 
 [fkeys.ats_filerecord]
 parent = "parent_package"

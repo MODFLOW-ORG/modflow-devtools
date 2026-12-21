@@ -3,6 +3,7 @@ schema_version: 2.0.0.dev3
 name: chf-ic
 parent: chf-nam
 ftype: IC6
+developmode: true
 runtime_dims:
   nodes:
     set_in: ar

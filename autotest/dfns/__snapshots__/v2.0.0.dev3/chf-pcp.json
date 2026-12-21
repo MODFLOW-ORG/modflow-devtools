@@ -4,6 +4,7 @@
   "name": "chf-pcp",
   "parent": "chf-nam",
   "ftype": "PCP6",
+  "developmode": true,
   "multi": true,
   "subtype": "stress",
   "dims": {

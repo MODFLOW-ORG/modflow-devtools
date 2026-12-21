@@ -277,7 +277,7 @@ tagged = false
 [blocks.packagedata.fields.packagedata.item.fields.nlakeconn]
 type = "integer"
 longname = "number of lake connections"
-description = "integer value that defines the number of GWF cells connected to this (IFNO) lake. There can only be one vertical lake connection to each GWF cell. NLAKECONN must be greater than zero."
+description = "integer value that defines the number of GWF cells connected to this (IFNO) lake. There can only be one vertical lake connection to each GWF cell. NLAKECONN must be greater than or equal to zero. A lake with no connections must have a lake table."
 tagged = false
 
 [blocks.packagedata.fields.packagedata.item.fields.aux]
@@ -302,6 +302,7 @@ tagged = false
 
 [blocks.connectiondata.fields.connectiondata]
 type = "list"
+optional = true
 shape = [
     "nlakeconn",
 ]

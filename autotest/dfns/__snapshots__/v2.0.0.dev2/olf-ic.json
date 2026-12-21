@@ -4,6 +4,7 @@
   "name": "olf-ic",
   "parent": "olf-nam",
   "ftype": "IC6",
+  "developmode": true,
   "blocks": {
     "options": {
       "fields": {

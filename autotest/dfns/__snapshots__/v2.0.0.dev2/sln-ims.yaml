@@ -405,7 +405,11 @@ blocks:
               a reasonable initial INNER_RCLOSE value is $1.0 times 10^{-4}$ and convergence is achieved
               for a given inner (linear) iteration when $Delta h le$ INNER_DVCLOSE and the current L-2
               Norm is $le$ the product of the RELATIVE_RCLOSE and the initial L-2 Norm for the current
-              inner (linear) iteration. If RCLOSE_OPTION is not specified, an absolute residual (infinity-norm)
+              inner (linear) iteration. L2NORM_RELATIVE_RCLOSE--an optional keyword that is used to specify
+              that INNER_RCLOSE represents a L-2 Norm closure criteria and that both the INNER_DVCLOSE
+              and INNER_RCLOSE criteria must be met for convergence. The inner (linear) iterations for
+              an outer (nonlinear) iteration also end when the L-2 Norm is less than $1.0 times 10^{-4}$
+              times the initial L-2 Norm. If RCLOSE_OPTION is not specified, an absolute residual (infinity-norm)
               criterion is used.
             optional: true
             tagged: false

@@ -9,6 +9,8 @@ fkeys:
     val: ats_perioddata
     abbr: ats
     param: perioddata
+subcomponents:
+  - utl-ats
 options:
   time_units:
     block: options

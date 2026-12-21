@@ -444,7 +444,7 @@ blocks:
               block: packagedata
               description: integer value that defines the number of GWF cells connected to this (IFNO)
                 lake. There can only be one vertical lake connection to each GWF cell. NLAKECONN must
-                be greater than zero.
+                be greater than or equal to zero. A lake with no connections must have a lake table.
               reader: urword
               longname: number of lake connections
               type: integer
@@ -476,12 +476,14 @@ blocks:
       shape: (sum(nlakeconn))
       block: connectiondata
       reader: urword
+      optional: true
       type: list
       children:
         connectiondata:
           shape: (sum(nlakeconn))
           block: connectiondata
           reader: urword
+          optional: true
           type: record
           children:
             ifno:

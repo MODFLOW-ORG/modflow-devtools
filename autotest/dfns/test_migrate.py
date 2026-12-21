@@ -24,7 +24,7 @@ from modflow_devtools.dfns.migrate_to_v2_0_0_dev3 import to_v2_0_0_dev3
 FORMATS = ["yaml", "toml", "json"]
 MF6_OWNER = "MODFLOW-ORG"
 MF6_REPO = "modflow6"
-MF6_REF = "65278c938a0c6e742b52fa7398b35a9aea6c0752"
+MF6_REF = "4e143b852638eeaa8bf8c3d8b93af58471219fd7"
 
 
 def _load(path: Path, fmt: str) -> dict:
@@ -282,7 +282,7 @@ def test_migrate_list_shape_bounds(dfn_dir, name, block, shape):
             ["crosssections", "diversions", "initialstages"],
             ["packagedata", "connectiondata"],
         ),
-        ("gwf-lak", ["outlets"], ["packagedata", "connectiondata"]),
+        ("gwf-lak", ["outlets", "connectiondata"], ["packagedata"]),
         ("sln-ims", ["nonlinear", "linear"], []),
     ],
 )
@@ -414,10 +414,10 @@ _BOUND = {"bound": "maxbound"}
         ("gwf-riv", {"mover_provider": _PROVIDER, "bound": _BOUND}),
         ("gwf-welg", {"mover_provider": _PROVIDER, "bound": _BOUND}),
         ("gwf-api", {"mover_provider": _PROVIDER, "bound": _BOUND}),
-        ("gwt-api", {"mover_provider": _PROVIDER, "bound": _BOUND}),
         # no MOVER option
         ("gwf-chd", {"bound": _BOUND}),
         ("gwt-src", {"bound": _BOUND}),
+        ("gwt-api", {"bound": _BOUND}),
         # advanced: provide and receive by feature, LAK by outlet and lake;
         # bounds are features (SFR, UZF) or connections (MAW, LAK)
         *(

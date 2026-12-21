@@ -70,14 +70,6 @@ blocks:
           optional: false
           longname: obs6 input filename
           type: string
-    mover:
-      block: options
-      description: keyword to indicate that this instance of the api boundary Package can be used with
-        the Water Mover (MVR) Package.  When the MOVER option is specified, additional memory is allocated
-        within the package to store the available, provided, and received water.
-      reader: urword
-      optional: true
-      type: keyword
   dimensions:
     maxbound:
       block: dimensions

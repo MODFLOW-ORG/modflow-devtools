@@ -3,6 +3,7 @@ schema_version = "2.0.0.dev2"
 name = "olf-sto"
 parent = "olf-nam"
 ftype = "STO6"
+developmode = true
 
 [blocks.options.fields.save_flows]
 type = "keyword"

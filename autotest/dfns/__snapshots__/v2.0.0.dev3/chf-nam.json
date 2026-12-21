@@ -4,6 +4,7 @@
   "name": "chf-nam",
   "parent": "sim-nam",
   "ftype": "CHF6",
+  "developmode": true,
   "dependent_variable": "stage",
   "runtime_dims": {
     "nja": {

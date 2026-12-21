@@ -4,6 +4,7 @@
   "name": "chf-sto",
   "parent": "chf-nam",
   "ftype": "STO6",
+  "developmode": true,
   "blocks": {
     "options": {
       "fields": {

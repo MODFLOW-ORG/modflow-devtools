@@ -92,6 +92,7 @@ options:
     type: record
     reader: urword
     optional: true
+    mf6internal: outcsvfilerec
     tagged: true
     fields:
       csv_outer_output:
@@ -130,6 +131,7 @@ options:
     type: record
     reader: urword
     optional: true
+    mf6internal: incsvfilerec
     tagged: true
     fields:
       fileout:
@@ -218,6 +220,7 @@ options:
       the number of outer iterations for this solution is greater than the maximum allowable outer iterations
       minus the product of this value and the maximum allowable outer iterations, then the ATS (if active)
       will decrease the time step length by a factor of 1 / DTADJ.
+    mf6internal: atsfrac
   dev_ptc:
     block: options
     type: keyword
@@ -232,6 +235,7 @@ options:
     type: record
     reader: urword
     optional: true
+    mf6internal: ptcfilerec
     tagged: true
     fields:
       fileout:
@@ -309,7 +313,7 @@ nonlinear:
     block: nonlinear
     type: double precision
     reader: urword
-    optional: false
+    optional: true
     longname: dependent-variable change criterion
     description: real value defining the dependent-variable (for example, head) change criterion for convergence
       of the outer (nonlinear) iterations, in units of the dependent-variable (for example, length for
@@ -338,7 +342,7 @@ nonlinear:
     block: nonlinear
     type: integer
     reader: urword
-    optional: false
+    optional: true
     longname: outer maximum iterations
     description: integer value defining the maximum number of outer (nonlinear) iterations -- that is,
       calls to the solution routine. For a linear problem OUTER_MAXIMUM should be 1.
@@ -380,6 +384,7 @@ nonlinear:
       in the calculated function surface and therefore helps to overcome cyclic patterns of non-convergence.
       The value usually ranges from 0.1 to 0.3; a value of 0.2 works well for most problems. UNDER_RELAXATION_GAMMA
       only needs to be specified if UNDER_RELAXATION is not NONE.
+    mf6internal: gamma
   under_relaxation_theta:
     block: nonlinear
     type: double precision
@@ -392,6 +397,7 @@ nonlinear:
       iteration, the under-relaxation term is reduced by a factor of UNDER_RELAXATION_THETA. The value
       usually ranges from 0.3 to 0.9; a value of 0.7 works well for most problems. UNDER_RELAXATION_THETA
       only needs to be specified if UNDER_RELAXATION is DBD.
+    mf6internal: theta
   under_relaxation_kappa:
     block: nonlinear
     type: double precision
@@ -404,6 +410,7 @@ nonlinear:
       the under-relaxation term is increased by an increment of UNDER_RELAXATION_KAPPA. The value usually
       ranges from 0.03 to 0.3; a value of 0.1 works well for most problems. UNDER_RELAXATION_KAPPA only
       needs to be specified if UNDER_RELAXATION is DBD.
+    mf6internal: akappa
   under_relaxation_momentum:
     block: nonlinear
     type: double precision
@@ -416,6 +423,7 @@ nonlinear:
       Small amounts of the momentum term help convergence. The value usually ranges from 0.0001 to 0.1;
       a value of 0.001 works well for most problems. UNDER_RELAXATION_MOMENTUM only needs to be specified
       if UNDER_RELAXATION is DBD.
+    mf6internal: amomentum
   backtracking_number:
     block: nonlinear
     type: integer
@@ -425,6 +433,7 @@ nonlinear:
     description: integer value defining the maximum number of backtracking iterations allowed for residual
       reduction computations. If BACKTRACKING_NUMBER = 0 then the backtracking iterations are omitted.
       The value usually ranges from 2 to 20; a value of 10 works well for most problems.
+    mf6internal: numtrack
   backtracking_tolerance:
     block: nonlinear
     type: double precision
@@ -437,6 +446,7 @@ nonlinear:
       control step size more severely. The value usually ranges from 1.0 to 10$^6$; a value of 10$^4$
       works well for most problems but lower values like 1.1 may be required for harder problems. BACKTRACKING_TOLERANCE
       only needs to be specified if BACKTRACKING_NUMBER is greater than zero.
+    mf6internal: btol
   backtracking_reduction_factor:
     block: nonlinear
     type: double precision
@@ -447,6 +457,7 @@ nonlinear:
       The value of BACKTRACKING_REDUCTION_FACTOR is between zero and one. The value usually ranges from
       0.1 to 0.3; a value of 0.2 works well for most problems. BACKTRACKING_REDUCTION_FACTOR only needs
       to be specified if BACKTRACKING_NUMBER is greater than zero.
+    mf6internal: breduc
   backtracking_residual_limit:
     block: nonlinear
     type: double precision
@@ -458,12 +469,13 @@ nonlinear:
       A value of 100 is suitable for large problems and residual reduction to smaller values may only
       slow down computations. BACKTRACKING_RESIDUAL_LIMIT only needs to be specified if BACKTRACKING_NUMBER
       is greater than zero.
+    mf6internal: res_lim
 linear:
   inner_maximum:
     block: linear
     type: integer
     reader: urword
-    optional: false
+    optional: true
     longname: maximum number of inner iterations
     description: integer value defining the maximum number of inner (linear) iterations. The number typically
       depends on the characteristics of the matrix solution scheme being used. For nonlinear problems,
@@ -486,7 +498,7 @@ linear:
     block: linear
     type: double precision
     reader: urword
-    optional: false
+    optional: true
     longname: dependent-variable change tolerance
     description: real value defining the dependent-variable (for example, head) change criterion for convergence
       of the inner (linear) iterations, in units of the dependent-variable (for example, length for head).
@@ -500,7 +512,7 @@ linear:
     block: linear
     type: record
     reader: urword
-    optional: false
+    optional: true
     longname: rclose record
     fields:
       inner_rclose:
@@ -535,19 +547,24 @@ linear:
           (absolute convergence criteria). When RELATIVE_RCLOSE is specified, a reasonable initial INNER_RCLOSE
           value is $1.0 times 10^{-4}$ and convergence is achieved for a given inner (linear) iteration
           when $Delta h le$ INNER_DVCLOSE and the current L-2 Norm is $le$ the product of the RELATIVE_RCLOSE
-          and the initial L-2 Norm for the current inner (linear) iteration. If RCLOSE_OPTION is not specified,
-          an absolute residual (infinity-norm) criterion is used.
+          and the initial L-2 Norm for the current inner (linear) iteration. L2NORM_RELATIVE_RCLOSE--an
+          optional keyword that is used to specify that INNER_RCLOSE represents a L-2 Norm closure criteria
+          and that both the INNER_DVCLOSE and INNER_RCLOSE criteria must be met for convergence. The inner
+          (linear) iterations for an outer (nonlinear) iteration also end when the L-2 Norm is less than
+          $1.0 times 10^{-4}$ times the initial L-2 Norm. If RCLOSE_OPTION is not specified, an absolute
+          residual (infinity-norm) criterion is used.
         tagged: false
         in_record: true
   linear_acceleration:
     block: linear
     type: string
     reader: urword
-    optional: false
+    optional: true
     longname: linear acceleration method
     description: a keyword that defines the linear acceleration method used by the default IMS linear
       solvers.  CG - preconditioned conjugate gradient method.  BICGSTAB - preconditioned bi-conjugate
       gradient stabilized method.
+    mf6internal: linear_accel
   relaxation_factor:
     block: linear
     type: double precision
@@ -561,6 +578,7 @@ linear:
       A RELAXATION_FACTOR value of 0.0 will result in either ILU(0) or ILUT preconditioning (depending
       on the value specified for PRECONDITIONER_LEVELS and/or PRECONDITIONER_DROP_TOLERANCE). By default,  RELAXATION_FACTOR
       is zero.
+    mf6internal: relax
   preconditioner_levels:
     block: linear
     type: integer
@@ -573,6 +591,7 @@ linear:
       of a drop tolerance. Specification of a PRECONDITIONER_LEVELS value greater than zero results in
       use of the ILUT preconditioner. By default, PRECONDITIONER_LEVELS is zero and the zero-fill incomplete
       LU factorization preconditioners (ILU(0) and MILU(0)) are used.
+    mf6internal: level
   preconditioner_drop_tolerance:
     block: linear
     type: double precision
@@ -583,6 +602,7 @@ linear:
       based on the magnitude of matrix entries in the ILUT and MILUT preconditioners. A value of $10^{-4}$
       works well for most problems. By default, PRECONDITIONER_DROP_TOLERANCE is zero and the zero-fill
       incomplete LU factorization preconditioners (ILU(0) and MILU(0)) are used.
+    mf6internal: droptol
   number_orthogonalizations:
     block: linear
     type: integer
@@ -594,6 +614,7 @@ linear:
       head) estimates, and the right hand side. For problems that benefit from explicit recalculation
       of the residual, a number between 4 and 10 is appropriate. By default, NUMBER_ORTHOGONALIZATIONS
       is zero.
+    mf6internal: north
   scaling_method:
     block: linear
     type: string
@@ -613,3 +634,4 @@ linear:
     description: an optional keyword that defines the matrix reordering approach used. By default, matrix
       reordering is not applied.  NONE - original ordering.  RCM - reverse Cuthill McKee ordering.  MD
       - minimum degree ordering.
+    mf6internal: reorder_method

@@ -3,6 +3,7 @@ schema_version = "2.0.0.dev3"
 name = "chf-chd"
 parent = "chf-nam"
 ftype = "CHD6"
+developmode = true
 multi = true
 subtype = "stress"
 

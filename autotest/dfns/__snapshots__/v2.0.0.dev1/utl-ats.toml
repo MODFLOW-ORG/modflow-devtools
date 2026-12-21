@@ -15,6 +15,7 @@ longname = "number of ATS periods"
 type = "integer"
 
 [blocks.perioddata.perioddata]
+shape = "(maxats)"
 block = "perioddata"
 reader = "urword"
 optional = false
@@ -22,6 +23,7 @@ longname = "stress period ats time information"
 type = "list"
 
 [blocks.perioddata.perioddata.children.perioddata]
+shape = "(maxats)"
 block = "perioddata"
 reader = "urword"
 optional = false
@@ -47,7 +49,7 @@ type = "double"
 
 [blocks.perioddata.perioddata.children.perioddata.children.dtmin]
 block = "perioddata"
-description = "is the minimum time step length for this period.  This value must be greater than zero and less than dtmax.  dtmin must be a small value in order to ensure that simulation times end at the end of stress periods and the end of the simulation.  A small value, such as 1.e-5, is recommended."
+description = "is the minimum time step length for this period.  This value must be greater than zero and less than dtmax.  A small value, such as 1.e-5, is recommended."
 reader = "urword"
 optional = false
 longname = "minimum time step length"

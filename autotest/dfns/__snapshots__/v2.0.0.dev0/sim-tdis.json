@@ -12,6 +12,9 @@
       "param": "perioddata"
     }
   },
+  "subcomponents": [
+    "utl-ats"
+  ],
   "options": {
     "time_units": {
       "block": "options",

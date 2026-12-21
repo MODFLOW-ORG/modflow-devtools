@@ -66,6 +66,7 @@
       },
       "csv_outer_output_filerecord": {
         "block": "options",
+        "mf6internal": "outcsvfilerec",
         "reader": "urword",
         "optional": true,
         "type": "record",
@@ -98,6 +99,7 @@
       },
       "csv_inner_output_filerecord": {
         "block": "options",
+        "mf6internal": "incsvfilerec",
         "reader": "urword",
         "optional": true,
         "type": "record",
@@ -159,6 +161,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "fraction of outer maximum used with ats",
+        "mf6internal": "atsfrac",
         "type": "double"
       },
       "dev_ptc": {
@@ -171,6 +174,7 @@
       },
       "dev_ptc_output_filerecord": {
         "block": "options",
+        "mf6internal": "ptcfilerec",
         "reader": "urword",
         "optional": true,
         "type": "record",
@@ -241,7 +245,7 @@
         "block": "nonlinear",
         "description": "real value defining the dependent-variable (for example, head) change criterion for convergence of the outer (nonlinear) iterations, in units of the dependent-variable (for example, length for head). When the maximum absolute value of the dependent-variable change at all nodes during an iteration is less than or equal to OUTER_DVCLOSE, iteration stops. Commonly, OUTER_DVCLOSE equals 0.01. The keyword, OUTER_HCLOSE can be still be specified instead of OUTER_DVCLOSE for backward compatibility with previous versions of MODFLOW 6 but eventually OUTER_HCLOSE will be deprecated and specification of OUTER_HCLOSE will cause MODFLOW 6 to terminate with an error.",
         "reader": "urword",
-        "optional": false,
+        "optional": true,
         "longname": "dependent-variable change criterion",
         "type": "double"
       },
@@ -259,7 +263,7 @@
         "block": "nonlinear",
         "description": "integer value defining the maximum number of outer (nonlinear) iterations -- that is, calls to the solution routine. For a linear problem OUTER_MAXIMUM should be 1.",
         "reader": "urword",
-        "optional": false,
+        "optional": true,
         "longname": "outer maximum iterations",
         "type": "integer"
       },
@@ -277,6 +281,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "relaxation factor for SIMPLE or the history or memory term factor for the Cooley and delta-bar-delta algorithms",
+        "mf6internal": "gamma",
         "type": "double"
       },
       "under_relaxation_theta": {
@@ -285,6 +290,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "under relaxation reduction factor",
+        "mf6internal": "theta",
         "type": "double"
       },
       "under_relaxation_kappa": {
@@ -293,6 +299,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "under relaxation increment for the learning rate",
+        "mf6internal": "akappa",
         "type": "double"
       },
       "under_relaxation_momentum": {
@@ -301,6 +308,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "fraction of past history changes that is added as a momentum term",
+        "mf6internal": "amomentum",
         "type": "double"
       },
       "backtracking_number": {
@@ -309,6 +317,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "maximum number of backtracking iterations",
+        "mf6internal": "numtrack",
         "type": "integer"
       },
       "backtracking_tolerance": {
@@ -317,6 +326,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "tolerance for residual change that is allowed for residual reduction",
+        "mf6internal": "btol",
         "type": "double"
       },
       "backtracking_reduction_factor": {
@@ -325,6 +335,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "reduction in step size used for residual reduction computations",
+        "mf6internal": "breduc",
         "type": "double"
       },
       "backtracking_residual_limit": {
@@ -333,6 +344,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "limit to which the residual is reduced with backtracking",
+        "mf6internal": "res_lim",
         "type": "double"
       }
     },
@@ -341,7 +353,7 @@
         "block": "linear",
         "description": "integer value defining the maximum number of inner (linear) iterations. The number typically depends on the characteristics of the matrix solution scheme being used. For nonlinear problems, INNER_MAXIMUM usually ranges from 60 to 600; a value of 100 will be sufficient for most linear problems.",
         "reader": "urword",
-        "optional": false,
+        "optional": true,
         "longname": "maximum number of inner iterations",
         "type": "integer"
       },
@@ -359,14 +371,14 @@
         "block": "linear",
         "description": "real value defining the dependent-variable (for example, head) change criterion for convergence of the inner (linear) iterations, in units of the dependent-variable (for example, length for head). When the maximum absolute value of the dependent-variable change at all nodes during an iteration is less than or equal to INNER_DVCLOSE, the matrix solver assumes convergence. Commonly, INNER_DVCLOSE is set equal to or an order of magnitude less than the OUTER_DVCLOSE value specified for the NONLINEAR block. The keyword, INNER_HCLOSE can be still be specified instead of INNER_DVCLOSE for backward compatibility with previous versions of MODFLOW 6 but eventually INNER_HCLOSE will be deprecated and specification of INNER_HCLOSE will cause MODFLOW 6 to terminate with an error.",
         "reader": "urword",
-        "optional": false,
+        "optional": true,
         "longname": "dependent-variable change tolerance",
         "type": "double"
       },
       "rcloserecord": {
         "block": "linear",
         "reader": "urword",
-        "optional": false,
+        "optional": true,
         "longname": "rclose record",
         "type": "record",
         "children": {
@@ -380,7 +392,7 @@
           },
           "rclose_option": {
             "block": "linear",
-            "description": "an optional keyword that defines the specific flow residual criterion used.  STRICT--an optional keyword that is used to specify that INNER_RCLOSE represents a infinity-Norm (absolute convergence criteria) and that the dependent-variable (for example, head) and flow convergence criteria must be met on the first inner iteration (this criteria is equivalent to the criteria used by the MODFLOW-2005 PCG package~citep{hill1990preconditioned}). L2NORM_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a L-2 Norm closure criteria instead of a infinity-Norm (absolute convergence criteria). When L2NORM_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is 0.1 times the number of active cells when meters and seconds are the defined mf length and time.  RELATIVE_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a relative L-2 Norm reduction closure criteria instead of a infinity-Norm (absolute convergence criteria). When RELATIVE_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is $1.0 times 10^{-4}$ and convergence is achieved for a given inner (linear) iteration when $Delta h le$ INNER_DVCLOSE and the current L-2 Norm is $le$ the product of the RELATIVE_RCLOSE and the initial L-2 Norm for the current inner (linear) iteration. If RCLOSE_OPTION is not specified, an absolute residual (infinity-norm) criterion is used.",
+            "description": "an optional keyword that defines the specific flow residual criterion used.  STRICT--an optional keyword that is used to specify that INNER_RCLOSE represents a infinity-Norm (absolute convergence criteria) and that the dependent-variable (for example, head) and flow convergence criteria must be met on the first inner iteration (this criteria is equivalent to the criteria used by the MODFLOW-2005 PCG package~citep{hill1990preconditioned}). L2NORM_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a L-2 Norm closure criteria instead of a infinity-Norm (absolute convergence criteria). When L2NORM_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is 0.1 times the number of active cells when meters and seconds are the defined mf length and time.  RELATIVE_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a relative L-2 Norm reduction closure criteria instead of a infinity-Norm (absolute convergence criteria). When RELATIVE_RCLOSE is specified, a reasonable initial INNER_RCLOSE value is $1.0 times 10^{-4}$ and convergence is achieved for a given inner (linear) iteration when $Delta h le$ INNER_DVCLOSE and the current L-2 Norm is $le$ the product of the RELATIVE_RCLOSE and the initial L-2 Norm for the current inner (linear) iteration. L2NORM_RELATIVE_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE represents a L-2 Norm closure criteria and that both the INNER_DVCLOSE and INNER_RCLOSE criteria must be met for convergence. The inner (linear) iterations for an outer (nonlinear) iteration also end when the L-2 Norm is less than $1.0 times 10^{-4}$ times the initial L-2 Norm. If RCLOSE_OPTION is not specified, an absolute residual (infinity-norm) criterion is used.",
             "reader": "urword",
             "optional": true,
             "longname": "flow residual tolerance",
@@ -392,8 +404,9 @@
         "block": "linear",
         "description": "a keyword that defines the linear acceleration method used by the default IMS linear solvers.  CG - preconditioned conjugate gradient method.  BICGSTAB - preconditioned bi-conjugate gradient stabilized method.",
         "reader": "urword",
-        "optional": false,
+        "optional": true,
         "longname": "linear acceleration method",
+        "mf6internal": "linear_accel",
         "type": "string"
       },
       "relaxation_factor": {
@@ -402,6 +415,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "relaxation factor used by ILU factorization",
+        "mf6internal": "relax",
         "type": "double"
       },
       "preconditioner_levels": {
@@ -410,6 +424,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "level of fill for ILU decomposition",
+        "mf6internal": "level",
         "type": "integer"
       },
       "preconditioner_drop_tolerance": {
@@ -418,6 +433,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "drop tolerance used to drop preconditioner terms",
+        "mf6internal": "droptol",
         "type": "double"
       },
       "number_orthogonalizations": {
@@ -426,6 +442,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "number of orthogonalizations",
+        "mf6internal": "north",
         "type": "integer"
       },
       "scaling_method": {
@@ -442,6 +459,7 @@
         "reader": "urword",
         "optional": true,
         "longname": "matrix reordering approach",
+        "mf6internal": "reorder_method",
         "type": "string"
       }
     }

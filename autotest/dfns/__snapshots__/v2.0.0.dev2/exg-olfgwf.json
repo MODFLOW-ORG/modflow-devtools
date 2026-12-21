@@ -4,6 +4,7 @@
   "name": "exg-olfgwf",
   "parent": "sim-nam",
   "ftype": "OLF6-GWF6",
+  "developmode": true,
   "multi": true,
   "subtype": "exchange",
   "dims": {

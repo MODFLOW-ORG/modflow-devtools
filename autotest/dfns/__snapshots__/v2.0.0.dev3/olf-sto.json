@@ -4,6 +4,7 @@
   "name": "olf-sto",
   "parent": "olf-nam",
   "ftype": "STO6",
+  "developmode": true,
   "blocks": {
     "options": {
       "fields": {

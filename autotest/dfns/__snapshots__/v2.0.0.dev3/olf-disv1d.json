@@ -4,6 +4,7 @@
   "name": "olf-disv1d",
   "parent": "olf-nam",
   "ftype": "DISV1D6",
+  "developmode": true,
   "dims": {
     "nodes": {
       "value": "nodes",

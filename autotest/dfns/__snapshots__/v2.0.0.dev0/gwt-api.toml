@@ -59,14 +59,6 @@ val = "observations"
 abbr = "obs"
 param = "continuous"
 
-[options.mover]
-block = "options"
-type = "keyword"
-reader = "urword"
-optional = true
-description = "keyword to indicate that this instance of the api boundary Package can be used with the Water Mover (MVR) Package.  When the MOVER option is specified, additional memory is allocated within the package to store the available, provided, and received water."
-tagged = true
-
 [dimensions.maxbound]
 block = "dimensions"
 type = "integer"

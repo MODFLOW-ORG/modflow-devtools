@@ -83,6 +83,7 @@ blocks:
           type: string
     csv_outer_output_filerecord:
       block: options
+      mf6internal: outcsvfilerec
       reader: urword
       optional: true
       type: record
@@ -113,6 +114,7 @@ blocks:
           type: string
     csv_inner_output_filerecord:
       block: options
+      mf6internal: incsvfilerec
       reader: urword
       optional: true
       type: record
@@ -191,6 +193,7 @@ blocks:
       reader: urword
       optional: true
       longname: fraction of outer maximum used with ats
+      mf6internal: atsfrac
       type: double
     dev_ptc:
       block: options
@@ -203,6 +206,7 @@ blocks:
       type: keyword
     dev_ptc_output_filerecord:
       block: options
+      mf6internal: ptcfilerec
       reader: urword
       optional: true
       type: record
@@ -281,7 +285,7 @@ blocks:
         backward compatibility with previous versions of MODFLOW 6 but eventually OUTER_HCLOSE will be
         deprecated and specification of OUTER_HCLOSE will cause MODFLOW 6 to terminate with an error.
       reader: urword
-      optional: false
+      optional: true
       longname: dependent-variable change criterion
       type: double
     outer_rclosebnd:
@@ -305,7 +309,7 @@ blocks:
       description: integer value defining the maximum number of outer (nonlinear) iterations -- that is,
         calls to the solution routine. For a linear problem OUTER_MAXIMUM should be 1.
       reader: urword
-      optional: false
+      optional: true
       longname: outer maximum iterations
       type: integer
     under_relaxation:
@@ -346,6 +350,7 @@ blocks:
       optional: true
       longname: relaxation factor for SIMPLE or the history or memory term factor for the Cooley and delta-bar-delta
         algorithms
+      mf6internal: gamma
       type: double
     under_relaxation_theta:
       block: nonlinear
@@ -358,6 +363,7 @@ blocks:
       reader: urword
       optional: true
       longname: under relaxation reduction factor
+      mf6internal: theta
       type: double
     under_relaxation_kappa:
       block: nonlinear
@@ -370,6 +376,7 @@ blocks:
       reader: urword
       optional: true
       longname: under relaxation increment for the learning rate
+      mf6internal: akappa
       type: double
     under_relaxation_momentum:
       block: nonlinear
@@ -382,6 +389,7 @@ blocks:
       reader: urword
       optional: true
       longname: fraction of past history changes that is added as a momentum term
+      mf6internal: amomentum
       type: double
     backtracking_number:
       block: nonlinear
@@ -391,6 +399,7 @@ blocks:
       reader: urword
       optional: true
       longname: maximum number of backtracking iterations
+      mf6internal: numtrack
       type: integer
     backtracking_tolerance:
       block: nonlinear
@@ -403,6 +412,7 @@ blocks:
       reader: urword
       optional: true
       longname: tolerance for residual change that is allowed for residual reduction
+      mf6internal: btol
       type: double
     backtracking_reduction_factor:
       block: nonlinear
@@ -413,6 +423,7 @@ blocks:
       reader: urword
       optional: true
       longname: reduction in step size used for residual reduction computations
+      mf6internal: breduc
       type: double
     backtracking_residual_limit:
       block: nonlinear
@@ -424,6 +435,7 @@ blocks:
       reader: urword
       optional: true
       longname: limit to which the residual is reduced with backtracking
+      mf6internal: res_lim
       type: double
   linear:
     inner_maximum:
@@ -433,7 +445,7 @@ blocks:
         problems, INNER_MAXIMUM usually ranges from 60 to 600; a value of 100 will be sufficient for most
         linear problems.
       reader: urword
-      optional: false
+      optional: true
       longname: maximum number of inner iterations
       type: integer
     inner_hclose:
@@ -463,13 +475,13 @@ blocks:
         INNER_HCLOSE will be deprecated and specification of INNER_HCLOSE will cause MODFLOW 6 to terminate
         with an error.
       reader: urword
-      optional: false
+      optional: true
       longname: dependent-variable change tolerance
       type: double
     rcloserecord:
       block: linear
       reader: urword
-      optional: false
+      optional: true
       longname: rclose record
       type: record
       children:
@@ -500,8 +512,11 @@ blocks:
             initial INNER_RCLOSE value is $1.0 times 10^{-4}$ and convergence is achieved for a given
             inner (linear) iteration when $Delta h le$ INNER_DVCLOSE and the current L-2 Norm is $le$
             the product of the RELATIVE_RCLOSE and the initial L-2 Norm for the current inner (linear)
-            iteration. If RCLOSE_OPTION is not specified, an absolute residual (infinity-norm) criterion
-            is used.
+            iteration. L2NORM_RELATIVE_RCLOSE--an optional keyword that is used to specify that INNER_RCLOSE
+            represents a L-2 Norm closure criteria and that both the INNER_DVCLOSE and INNER_RCLOSE criteria
+            must be met for convergence. The inner (linear) iterations for an outer (nonlinear) iteration
+            also end when the L-2 Norm is less than $1.0 times 10^{-4}$ times the initial L-2 Norm. If
+            RCLOSE_OPTION is not specified, an absolute residual (infinity-norm) criterion is used.
           reader: urword
           optional: true
           longname: flow residual tolerance
@@ -512,8 +527,9 @@ blocks:
         solvers.  CG - preconditioned conjugate gradient method.  BICGSTAB - preconditioned bi-conjugate
         gradient stabilized method.
       reader: urword
-      optional: false
+      optional: true
       longname: linear acceleration method
+      mf6internal: linear_accel
       type: string
     relaxation_factor:
       block: linear
@@ -527,6 +543,7 @@ blocks:
       reader: urword
       optional: true
       longname: relaxation factor used by ILU factorization
+      mf6internal: relax
       type: double
     preconditioner_levels:
       block: linear
@@ -539,6 +556,7 @@ blocks:
       reader: urword
       optional: true
       longname: level of fill for ILU decomposition
+      mf6internal: level
       type: integer
     preconditioner_drop_tolerance:
       block: linear
@@ -549,6 +567,7 @@ blocks:
       reader: urword
       optional: true
       longname: drop tolerance used to drop preconditioner terms
+      mf6internal: droptol
       type: double
     number_orthogonalizations:
       block: linear
@@ -560,6 +579,7 @@ blocks:
       reader: urword
       optional: true
       longname: number of orthogonalizations
+      mf6internal: north
       type: integer
     scaling_method:
       block: linear
@@ -579,4 +599,5 @@ blocks:
       reader: urword
       optional: true
       longname: matrix reordering approach
+      mf6internal: reorder_method
       type: string

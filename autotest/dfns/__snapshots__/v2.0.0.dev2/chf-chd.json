@@ -4,6 +4,7 @@
   "name": "chf-chd",
   "parent": "chf-nam",
   "ftype": "CHD6",
+  "developmode": true,
   "multi": true,
   "subtype": "stress",
   "dims": {

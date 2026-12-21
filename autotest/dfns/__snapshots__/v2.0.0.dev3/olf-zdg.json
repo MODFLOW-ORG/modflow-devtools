@@ -4,6 +4,7 @@
   "name": "olf-zdg",
   "parent": "olf-nam",
   "ftype": "ZDG6",
+  "developmode": true,
   "multi": true,
   "subtype": "stress",
   "dims": {

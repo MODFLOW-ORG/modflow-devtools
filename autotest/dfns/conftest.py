@@ -62,7 +62,7 @@ def snapshot(snapshot):
 
 
 DFNS_REPO = os.getenv("TEST_DFNS_REPO", "MODFLOW-ORG/modflow6")
-DFNS_REF = os.getenv("TEST_DFNS_REF", "65278c938a0c6e742b52fa7398b35a9aea6c0752")
+DFNS_REF = os.getenv("TEST_DFNS_REF", "4e143b852638eeaa8bf8c3d8b93af58471219fd7")
 
 
 @pytest.fixture(scope="module")
