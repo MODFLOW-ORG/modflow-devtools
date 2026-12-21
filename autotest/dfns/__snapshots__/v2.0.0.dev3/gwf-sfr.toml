@@ -738,11 +738,6 @@ set_in = "ad"
 source = "upstream_fraction"
 type = "double"
 
-[memory.period_auxiliary]
-set_in = "rp"
-source = "auxiliary"
-type = "logical"
-
 [memory.length]
 type = "array"
 set_in = "ar"

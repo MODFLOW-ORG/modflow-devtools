@@ -382,10 +382,6 @@
       "description": "Residual limit below which backtracking is not performed.",
       "type": "double"
     },
-    "linear_accel": {
-      "source": "linear_acceleration",
-      "type": "string"
-    },
     "relax": {
       "set_in": "ar",
       "source": "relaxation_factor",
@@ -393,7 +389,9 @@
       "type": "double"
     },
     "level": {
+      "set_in": "ar",
       "source": "preconditioner_levels",
+      "description": "Level of fill for ILU decomposition.",
       "type": "integer"
     },
     "droptol": {
@@ -407,10 +405,6 @@
       "source": "number_orthogonalizations",
       "description": "Interval for explicit residual recalculation.",
       "type": "integer"
-    },
-    "reorder_method": {
-      "source": "reordering_method",
-      "type": "string"
     },
     "mxiter": {
       "set_in": "ar",
@@ -447,6 +441,12 @@
       "source": "inner_rclose",
       "description": "Flow residual closure criterion for the linear solver.",
       "type": "double"
+    },
+    "ilinmeth": {
+      "set_in": "ar",
+      "source": "linear_acceleration",
+      "description": "Linear solver option (integer code derived from LINEAR_ACCELERATION).",
+      "type": "integer"
     },
     "iscl": {
       "set_in": "ar",

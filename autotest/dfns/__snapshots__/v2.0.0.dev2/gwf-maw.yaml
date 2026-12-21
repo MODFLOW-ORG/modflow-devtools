@@ -554,6 +554,9 @@ blocks:
                       developmode: true
                       tagged: false
                       index: true
+                      fk:
+                        path: connectiondata.icon
+                        scope: ifno
                     connstatus:
                       type: string
                       longname: connection status

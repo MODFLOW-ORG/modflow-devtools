@@ -862,11 +862,6 @@ type = "double"
 set_in = "rp"
 type = "integer"
 
-[memory.period_auxiliary]
-set_in = "rp"
-source = "auxiliary"
-type = "logical"
-
 [memory.nlakes]
 set_in = "ar"
 source = "nlakes"

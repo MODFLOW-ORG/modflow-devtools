@@ -355,10 +355,6 @@ source = "backtracking_residual_limit"
 description = "Residual limit below which backtracking is not performed."
 type = "double"
 
-[memory.linear_accel]
-source = "linear_acceleration"
-type = "string"
-
 [memory.relax]
 set_in = "ar"
 source = "relaxation_factor"
@@ -366,7 +362,9 @@ description = "ILU(T) relaxation factor."
 type = "double"
 
 [memory.level]
+set_in = "ar"
 source = "preconditioner_levels"
+description = "Level of fill for ILU decomposition."
 type = "integer"
 
 [memory.droptol]
@@ -380,10 +378,6 @@ set_in = "ar"
 source = "number_orthogonalizations"
 description = "Interval for explicit residual recalculation."
 type = "integer"
-
-[memory.reorder_method]
-source = "reordering_method"
-type = "string"
 
 [memory.mxiter]
 set_in = "ar"
@@ -420,6 +414,12 @@ set_in = "ar"
 source = "inner_rclose"
 description = "Flow residual closure criterion for the linear solver."
 type = "double"
+
+[memory.ilinmeth]
+set_in = "ar"
+source = "linear_acceleration"
+description = "Linear solver option (integer code derived from LINEAR_ACCELERATION)."
+type = "integer"
 
 [memory.iscl]
 set_in = "ar"

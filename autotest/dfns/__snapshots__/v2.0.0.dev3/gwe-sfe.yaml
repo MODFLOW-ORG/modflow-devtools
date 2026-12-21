@@ -374,10 +374,6 @@ memory:
     set_in: rp
     source: rno
     type: integer
-  period_auxiliary:
-    set_in: rp
-    source: auxiliary
-    type: logical
   ncv:
     readonly: true
     set_in: ar

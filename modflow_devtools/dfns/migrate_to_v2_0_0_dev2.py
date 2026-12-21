@@ -1007,17 +1007,19 @@ _FK_ALLOW_ZERO: dict[str, tuple[str, set[str]]] = {
 # feature, so `pk = {scope = "ifno"}`, and referenced elsewhere with the
 # feature. Entries: component -> [(block, {column: (pk, fk path)})], `pk`
 # whether the column is its list's pk, the fk path scoped by `ifno` (in the
-# same row, or for SFR's period `diversion` arm, the list item's). MF6
+# same row, or in SFR's and MAW's period arms, the list item's). MF6
 # rejects a repeat in each list with a pk ("specified more than once":
 # `gwf-lak.f90` connectiondata, `gwf-maw.f90` connectiondata and angledata,
 # `gwf-sfr.f90` diversions), and range-checks each index against its
 # feature's count (NLAKECONN, NGWFNODES, NDV). A missing block is skipped
-# (`angledata` is newer than 6.7); a missing column in a present one raises.
+# (`angledata` is newer than 6.7); a missing column in a present one raises,
+# but for MAW's period `icon`, which is also newer.
 _SCOPED_INDEX_KEYS: dict[str, list[tuple[str, dict[str, tuple[bool, str | None]]]]] = {
     "gwf-lak": [("connectiondata", {"iconn": (True, None)})],
     "gwf-maw": [
         ("connectiondata", {"icon": (True, None)}),
         ("angledata", {"icon": (True, "connectiondata.icon")}),
+        ("period", {"icon": (False, "connectiondata.icon")}),
     ],
     "gwf-sfr": [
         ("diversions", {"idv": (True, None)}),
@@ -1031,6 +1033,10 @@ def _fix_scoped_index_keys(name: str, blocks: dict[str, v2.Block]) -> dict[str, 
     which marks only a record with no pk."""
     for block_name, columns in _SCOPED_INDEX_KEYS.get(name, []):
         if block_name not in blocks:
+            continue
+        if (name, block_name) == ("gwf-maw", "period") and (
+            "icon" not in blocks[block_name].get_fields(recurse=True)
+        ):
             continue
 
         def _replace(field: Any, _in_union: bool, columns=columns) -> Any:

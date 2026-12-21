@@ -60,10 +60,6 @@
       "set_in": "ar",
       "source": "export_array_ascii",
       "type": "logical"
-    },
-    "steady_state": {
-      "set_in": "rp",
-      "type": "logical"
     }
   }
 }

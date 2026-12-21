@@ -426,6 +426,10 @@ developmode = true
 tagged = false
 index = true
 
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.icon.fk]
+path = "connectiondata.icon"
+scope = "ifno"
+
 [blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.connstatus]
 type = "string"
 longname = "connection status"
@@ -626,11 +630,6 @@ type = "integer"
 source = "conn_length"
 type = "double"
 
-[memory.conn_status]
-set_in = "rp"
-source = "connection_status"
-type = "logical"
-
 [memory.period_icon]
 set_in = "rp"
 source = "icon"
@@ -640,11 +639,6 @@ type = "integer"
 set_in = "rp"
 source = "bottom"
 type = "double"
-
-[memory.period_auxiliary]
-set_in = "rp"
-source = "auxiliary"
-type = "logical"
 
 [observations.head]
 type = "union"

@@ -809,11 +809,6 @@
       "source": "upstream_fraction",
       "type": "double"
     },
-    "period_auxiliary": {
-      "set_in": "rp",
-      "source": "auxiliary",
-      "type": "logical"
-    },
     "length": {
       "type": "array",
       "set_in": "ar",

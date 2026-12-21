@@ -554,6 +554,9 @@ blocks:
                       developmode: true
                       tagged: false
                       index: true
+                      fk:
+                        path: connectiondata.icon
+                        scope: ifno
                     connstatus:
                       type: string
                       longname: connection status
@@ -792,10 +795,6 @@ memory:
   connlen:
     source: conn_length
     type: double
-  conn_status:
-    set_in: rp
-    source: connection_status
-    type: logical
   period_icon:
     set_in: rp
     source: icon
@@ -804,10 +803,6 @@ memory:
     set_in: rp
     source: bottom
     type: double
-  period_auxiliary:
-    set_in: rp
-    source: auxiliary
-    type: logical
 observations:
   head:
     type: union

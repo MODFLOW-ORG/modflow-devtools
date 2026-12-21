@@ -426,6 +426,10 @@ developmode = true
 tagged = false
 index = true
 
+[blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.icon.fk]
+path = "connectiondata.icon"
+scope = "ifno"
+
 [blocks.period.fields.stress_period_data.item.fields.mawsetting.arms.connection_statusrecord.fields.connstatus]
 type = "string"
 longname = "connection status"

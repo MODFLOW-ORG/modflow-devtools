@@ -1000,10 +1000,6 @@ memory:
   ifno:
     set_in: rp
     type: integer
-  period_auxiliary:
-    set_in: rp
-    source: auxiliary
-    type: logical
   nlakes:
     set_in: ar
     source: nlakes

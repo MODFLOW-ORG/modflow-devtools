@@ -466,7 +466,11 @@
                         "description": "integer value that defines the connection number of multi-aquifer well IFNO for which CONNSTATUS is being specified.  ICON must be greater than zero and less than or equal to NGWFNODES for multi-aquifer well IFNO.",
                         "developmode": true,
                         "tagged": false,
-                        "index": true
+                        "index": true,
+                        "fk": {
+                          "path": "connectiondata.icon",
+                          "scope": "ifno"
+                        }
                       },
                       "connstatus": {
                         "type": "string",
