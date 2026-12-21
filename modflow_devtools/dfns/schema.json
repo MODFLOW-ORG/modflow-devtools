@@ -1597,6 +1597,11 @@
           "default": null,
           "title": "Ftype"
         },
+        "developmode": {
+          "default": false,
+          "title": "Developmode",
+          "type": "boolean"
+        },
         "dims": {
           "anyOf": [
             {
@@ -1841,6 +1846,11 @@
           ],
           "default": null,
           "title": "Ftype"
+        },
+        "developmode": {
+          "default": false,
+          "title": "Developmode",
+          "type": "boolean"
         },
         "dims": {
           "anyOf": [
@@ -2287,6 +2297,11 @@
           ],
           "default": null,
           "title": "Ftype"
+        },
+        "developmode": {
+          "default": false,
+          "title": "Developmode",
+          "type": "boolean"
         },
         "dims": {
           "anyOf": [

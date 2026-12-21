@@ -2916,6 +2916,7 @@ def to_v2_0_0_dev2(
         "name": name,
         "parent": parent,
         "ftype": _ftype(name),
+        "developmode": "# mf6 developmode" in meta,
         "blocks": blocks or None,
         "dims": dims,
         "keys": _component_keys(name, blocks, dims or {}),

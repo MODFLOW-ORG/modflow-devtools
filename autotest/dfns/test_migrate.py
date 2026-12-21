@@ -1417,3 +1417,11 @@ def test_migrate_ssm_pname(dfn_dir, name):
         assert pname.pk == v2.PrimaryKey()
         assert pname.fk == v2.ForeignKey(path="gwf-nam.packages.pname", rule="flow_model")
     assert _fix_ssm_relations(name, blocks) == blocks
+
+
+@pytest.mark.parametrize("convert", [to_v2_0_0_dev2, to_v2_0_0_dev3])
+@pytest.mark.parametrize("header, developmode", [("# mf6 developmode\n", True), ("", False)])
+def test_migrate_component_developmode(convert, header, developmode):
+    dfn = f"# --- chf ic options ---\n{header}\nblock options\nname print_input\ntype keyword\n"
+    fields, meta = Dfn.load_dfn(io.StringIO(dfn))
+    assert convert("chf-ic", fields, meta).developmode is developmode
